@@ -25,7 +25,7 @@ export default function CategoryCard({ category }: { category: Category }) {
   return (
     <Link
       href={`/jobs?category=${category.slug}`}
-      className="group relative block aspect-[16/10] overflow-hidden rounded-xl shadow-sm transition hover:shadow-lg"
+      className="group relative block aspect-[2/1] overflow-hidden rounded-xl shadow-sm transition hover:shadow-lg"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

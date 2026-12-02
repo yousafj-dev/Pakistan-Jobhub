@@ -32,7 +32,7 @@ export default function HomePage() {
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-navy-950/80 via-navy-950/70 to-navy-950/85" />
-        <div className="relative mx-auto w-full max-w-6xl px-4 py-20 sm:py-24">
+        <div className="relative mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
           <h1 className="mx-auto max-w-3xl text-center text-4xl font-extrabold leading-tight drop-shadow sm:text-5xl">
             {site.tagline}
           </h1>
