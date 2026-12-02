@@ -26,6 +26,7 @@ const footerNav = [
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
   { label: "Help", href: "/help" },
+  { label: "FAQs", href: "/faqs" },
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
 ];
