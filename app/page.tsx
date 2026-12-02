@@ -2,6 +2,8 @@ import Link from "next/link";
 import { site } from "@/lib/site";
 import { categories } from "@/lib/categories";
 import { cities, provinces } from "@/lib/locations";
+import { heroImage } from "@/lib/hero";
+import CategoryCard from "@/components/CategoryCard";
 
 const careerResources = [
   {
@@ -21,13 +23,20 @@ const careerResources = [
 export default function HomePage() {
   return (
     <main>
-      {/* Hero + search */}
-      <section className="bg-navy-900 text-white">
-        <div className="mx-auto w-full max-w-6xl px-4 py-16">
-          <h1 className="max-w-2xl text-4xl font-bold leading-tight">
+      {/* Hero + search — photo background with navy overlay (Idea B2) */}
+      <section className="relative overflow-hidden bg-navy-950 text-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={heroImage.url}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-navy-950/80 via-navy-950/70 to-navy-950/85" />
+        <div className="relative mx-auto w-full max-w-6xl px-4 py-20 sm:py-24">
+          <h1 className="mx-auto max-w-3xl text-center text-4xl font-extrabold leading-tight drop-shadow sm:text-5xl">
             {site.tagline}
           </h1>
-          <p className="mt-4 max-w-2xl text-navy-100">
+          <p className="mx-auto mt-4 max-w-2xl text-center text-navy-100">
             Search verified job vacancies across Pakistan. Every listing on{" "}
             {site.name} is reviewed and approved before it goes public, and
             applying is always free for job seekers.
@@ -36,16 +45,20 @@ export default function HomePage() {
           <form
             action="/jobs"
             method="get"
-            className="mt-8 flex flex-col gap-3 rounded-xl bg-white p-3 sm:flex-row"
+            className="mx-auto mt-9 flex max-w-3xl flex-col gap-2 rounded-2xl bg-white p-2.5 shadow-2xl sm:flex-row"
           >
             <input
               type="text"
               name="q"
-              placeholder="Job title or keyword"
-              className="input-field flex-1"
+              placeholder="Job title, keyword, or company"
+              className="input-field flex-1 border-0 focus:ring-0"
             />
-            <select name="location" className="input-field sm:w-56" defaultValue="">
-              <option value="">All locations</option>
+            <select
+              name="location"
+              className="input-field border-0 focus:ring-0 sm:w-56"
+              defaultValue=""
+            >
+              <option value="">City, province, or remote</option>
               <optgroup label="Cities">
                 {cities.map((city) => (
                   <option key={city} value={city}>
@@ -61,30 +74,32 @@ export default function HomePage() {
                 ))}
               </optgroup>
             </select>
-            <button type="submit" className="btn-accent">
-              Search Jobs
+            <button type="submit" className="btn-accent px-8">
+              Search
             </button>
           </form>
         </div>
       </section>
 
-      {/* Popular categories — no vacancy counts until real data exists */}
+      {/* Popular categories — photo cards, no vacancy counts until real data exists */}
       <section className="mx-auto w-full max-w-6xl px-4 py-14">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="section-title">Popular Categories</h2>
-          <Link href="/categories" className="text-sm font-semibold text-navy-700 hover:underline">
+          <div>
+            <h2 className="section-title">Popular Categories</h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Explore roles across top industries
+            </p>
+          </div>
+          <Link
+            href="/categories"
+            className="shrink-0 text-sm font-semibold text-navy-700 hover:underline"
+          >
             View all categories
           </Link>
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {categories.map((category) => (
-            <Link
-              key={category.slug}
-              href={`/jobs?category=${category.slug}`}
-              className="job-card text-center font-medium text-navy-800"
-            >
-              {category.name}
-            </Link>
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {categories.slice(0, 6).map((category) => (
+            <CategoryCard key={category.slug} category={category} />
           ))}
         </div>
       </section>
@@ -137,7 +152,10 @@ export default function HomePage() {
       <section className="mx-auto w-full max-w-6xl px-4 py-14">
         <div className="flex items-end justify-between gap-4">
           <h2 className="section-title">Career Resources</h2>
-          <Link href="/career-tips" className="text-sm font-semibold text-navy-700 hover:underline">
+          <Link
+            href="/career-tips"
+            className="text-sm font-semibold text-navy-700 hover:underline"
+          >
             All career tips
           </Link>
         </div>
@@ -151,18 +169,23 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Employer CTA */}
-      <section className="bg-navy-900 text-white">
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-6 px-4 py-14 sm:flex-row sm:items-center sm:justify-between">
+      {/* Employer CTA — green banner (Idea B2) */}
+      <section className="mx-auto w-full max-w-6xl px-4 pb-16">
+        <div className="flex flex-col items-start gap-6 rounded-2xl bg-gradient-to-r from-accent-700 to-accent-600 px-6 py-10 text-white shadow-lg sm:flex-row sm:items-center sm:justify-between sm:px-10">
           <div>
-            <h2 className="text-2xl font-bold">Are you hiring?</h2>
-            <p className="mt-2 max-w-xl text-navy-100">
+            <h2 className="text-2xl font-bold">
+              Are you an employer? Post a job to reach qualified candidates
+            </h2>
+            <p className="mt-2 max-w-xl text-accent-50">
               Register your company, post a vacancy, and review applicants in
               one place. Listings go live after a quick admin review, so job
               seekers can trust what they see.
             </p>
           </div>
-          <Link href="/register" className="btn-accent shrink-0">
+          <Link
+            href="/register"
+            className="shrink-0 rounded-lg bg-white px-6 py-3 font-semibold text-accent-700 shadow transition hover:bg-accent-50"
+          >
             Register as an Employer
           </Link>
         </div>

@@ -5,6 +5,11 @@
 @layer base {
   body {
     @apply bg-white text-slate-800 antialiased;
+    /* Clean modern sans-serif stack — system fonts only, so the design
+       never depends on a webfont download succeeding. */
+    font-family:
+      "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+      Arial, "Noto Sans", sans-serif;
   }
 }
 
