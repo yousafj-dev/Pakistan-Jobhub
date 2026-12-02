@@ -5,6 +5,22 @@ import { cities, provinces } from "@/lib/locations";
 import { heroImage } from "@/lib/hero";
 import CategoryCard from "@/components/CategoryCard";
 
+/**
+ * The six homepage categories, in the approved mockup's order
+ * (Idea B2: IT, Teaching, Banking, Medical, Engineering, Government).
+ */
+const featuredSlugs = [
+  "it-software",
+  "teaching-education",
+  "banking-finance",
+  "medical-healthcare",
+  "engineering",
+  "government-public-sector",
+];
+const featuredCategories = featuredSlugs
+  .map((slug) => categories.find((category) => category.slug === slug))
+  .filter((category) => category !== undefined);
+
 const careerResources = [
   {
     title: "CV Writing",
@@ -31,15 +47,15 @@ export default function HomePage() {
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-navy-950/80 via-navy-950/70 to-navy-950/85" />
-        <div className="relative mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
+        <div className="absolute inset-0 bg-gradient-to-b from-navy-950/70 via-navy-950/45 to-navy-950/70" />
+        <div className="relative mx-auto w-full max-w-6xl px-4 py-16 sm:py-20">
           <h1 className="mx-auto max-w-3xl text-center text-4xl font-extrabold leading-tight drop-shadow sm:text-5xl">
             {site.tagline}
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-center text-navy-100">
-            Search verified job vacancies across Pakistan. Every listing on{" "}
-            {site.name} is reviewed and approved before it goes public, and
-            applying is always free for job seekers.
+            Discover opportunities from companies across Pakistan — every
+            listing on {site.name} is reviewed before it goes public, and
+            applying is always free.
           </p>
           {/* Skeleton search — wired to real data in Phase 2/4. */}
           <form
@@ -97,8 +113,8 @@ export default function HomePage() {
             View all categories
           </Link>
         </div>
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.slice(0, 6).map((category) => (
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+          {featuredCategories.map((category) => (
             <CategoryCard key={category.slug} category={category} />
           ))}
         </div>
