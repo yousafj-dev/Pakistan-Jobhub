@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
 import { ensureProfile } from "@/lib/profile";
@@ -74,6 +75,14 @@ export default function LoginForm() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
+        <p className="mt-2 text-right text-sm">
+          <Link
+            href="/forgot-password"
+            className="font-semibold text-navy-700 hover:underline"
+          >
+            Forgot password?
+          </Link>
+        </p>
       </div>
       {error ? (
         <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 ring-1 ring-rose-200">
