@@ -3,10 +3,13 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { User } from "@supabase/supabase-js";
 import { site } from "@/lib/site";
 import { categories } from "@/lib/categories";
 import { cities } from "@/lib/locations";
 import { educationLevels } from "@/lib/jobs";
+import { getSupabase } from "@/lib/supabase";
 
 /**
  * Hamburger menu (top-left of the header, before the logo).
@@ -71,14 +74,71 @@ function FilterSelect({
 }
 
 export default function HeaderMenu() {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [role, setRole] = useState<string>("");
 
   // Portals need the DOM; only render the drawer after mount so SSR
   // and hydration stay clean.
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Session state for the drawer's My Account section (Phase 4) —
+  // mirrors AuthNav: candidates get profile / applications / saved
+  // jobs links, and the bottom Sign In becomes Log out.
+  useEffect(() => {
+    const supabase = getSupabase();
+    let active = true;
+
+    async function resolveUser(nextUser: User | null) {
+      if (!active) return;
+      setUser(nextUser);
+      if (!nextUser) {
+        setRole("");
+        return;
+      }
+      const { data } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", nextUser.id)
+        .maybeSingle();
+      if (!active) return;
+      setRole(data?.role ?? "");
+    }
+
+    supabase.auth
+      .getSession()
+      .then(({ data }) => resolveUser(data.session?.user ?? null));
+    const { data: subscription } = supabase.auth.onAuthStateChange(
+      (_event, session) => resolveUser(session?.user ?? null),
+    );
+    return () => {
+      active = false;
+      subscription.subscription.unsubscribe();
+    };
+  }, []);
+
+  async function handleLogout() {
+    await getSupabase().auth.signOut();
+    setOpen(false);
+    router.push("/");
+    router.refresh();
+  }
+
+  const accountLinks = user
+    ? [
+        { label: "My Profile", href: "/profile" },
+        ...(role === "candidate"
+          ? [
+              { label: "My Applications", href: "/my/applications" },
+              { label: "Saved Jobs", href: "/my/saved" },
+            ]
+          : []),
+      ]
+    : [];
 
   useEffect(() => {
     if (!open) return;
@@ -191,6 +251,39 @@ export default function HeaderMenu() {
                     </ul>
                   </nav>
 
+                  {accountLinks.length ? (
+                    <div className="border-t border-slate-200 px-5 py-4">
+                      <h2 className="text-sm font-bold uppercase tracking-wide text-navy-900">
+                        My Account
+                      </h2>
+                      <ul className="mt-1 divide-y divide-navy-100">
+                        {accountLinks.map((item) => (
+                          <li key={item.href}>
+                            <Link
+                              href={item.href}
+                              onClick={close}
+                              className="flex w-full items-center justify-between py-3 text-base font-semibold text-navy-900 transition hover:text-navy-600"
+                            >
+                              {item.label}
+                              <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="h-4 w-4 text-navy-300"
+                                aria-hidden
+                              >
+                                <path d="M9 6l6 6-6 6" />
+                              </svg>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+
                   <div className="border-t border-slate-200 px-5 py-5">
                     <h2 className="text-sm font-bold uppercase tracking-wide text-navy-900">
                       Job Filters
@@ -269,13 +362,23 @@ export default function HeaderMenu() {
                 </div>
 
                 <div className="space-y-2.5 border-t border-slate-200 px-5 py-4">
-                  <Link
-                    href="/login"
-                    onClick={close}
-                    className="block rounded-lg border border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-slate-700 transition hover:border-navy-800 hover:text-navy-900"
-                  >
-                    Sign In
-                  </Link>
+                  {user ? (
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="block w-full rounded-lg border border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-slate-700 transition hover:border-navy-800 hover:text-navy-900"
+                    >
+                      Log out
+                    </button>
+                  ) : (
+                    <Link
+                      href="/login"
+                      onClick={close}
+                      className="block rounded-lg border border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-slate-700 transition hover:border-navy-800 hover:text-navy-900"
+                    >
+                      Sign In
+                    </Link>
+                  )}
                   <Link
                     href="/register"
                     onClick={close}

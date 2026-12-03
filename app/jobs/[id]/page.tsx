@@ -3,6 +3,8 @@ import Link from "next/link";
 import { categories } from "@/lib/categories";
 import { getJob, postedLabelFor, type Job } from "@/lib/jobs";
 import { site } from "@/lib/site";
+import ApplyPanel from "@/components/ApplyPanel";
+import SaveJobButton from "@/components/SaveJobButton";
 
 type Params = Promise<{ id: string }>;
 
@@ -64,10 +66,12 @@ function BulletList({ items }: { items: string[] }) {
 }
 
 /**
- * Job Details — Phase 2 template.
- * Data comes from getJob() (lib/jobs.ts); until the Phase 3 database
- * exists every id honestly renders the "not available" state below.
- * The full template activates unchanged once real listings exist.
+ * Job Details.
+ * Data comes from getJob() (lib/jobs.ts, live Supabase since Phase 3);
+ * an id that is not an approved, published listing honestly renders
+ * the "not available" state below. The How to Apply section is the
+ * Phase 4 ApplyPanel (real applications), and candidates also get a
+ * SaveJobButton bookmark toggle in the header.
  */
 export default async function JobDetailsPage({ params }: { params: Params }) {
   const { id } = await params;
@@ -147,9 +151,12 @@ export default async function JobDetailsPage({ params }: { params: Params }) {
               </span>
             </div>
           </div>
-          <div className="rounded-xl bg-amber-50 px-4 py-3 text-sm ring-1 ring-amber-200">
-            <p className="font-semibold text-amber-900">Apply before</p>
-            <p className="mt-0.5 text-amber-800">{formatDate(job.deadline)}</p>
+          <div className="flex flex-col items-end gap-3">
+            <div className="rounded-xl bg-amber-50 px-4 py-3 text-sm ring-1 ring-amber-200">
+              <p className="font-semibold text-amber-900">Apply before</p>
+              <p className="mt-0.5 text-amber-800">{formatDate(job.deadline)}</p>
+            </div>
+            <SaveJobButton jobId={job.id} variant="details" />
           </div>
         </div>
       </header>
@@ -212,21 +219,7 @@ export default async function JobDetailsPage({ params }: { params: Params }) {
         </Section>
 
         <Section title="How to Apply">
-          <p>
-            Create a free job seeker account, complete your profile and upload
-            your CV, then apply to this job with one click. The employer will
-            see your application status change as they review it.
-          </p>
-          <div className="mt-5 flex flex-wrap items-center gap-4">
-            <Link href="/register" className="btn-accent px-7 py-3 text-base">
-              Apply Now
-            </Link>
-            <p className="text-sm text-slate-500">
-              Applying needs a free account — sign in or register to apply.
-              Applying is always free; never pay
-              anyone for a job.
-            </p>
-          </div>
+          <ApplyPanel jobId={job.id} />
         </Section>
 
         <p className="text-sm text-slate-500">

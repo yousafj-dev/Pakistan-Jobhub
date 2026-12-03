@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SaveJobButton from "@/components/SaveJobButton";
 
 /**
  * Job card — design LOCKED by the user 2 Dec 2026 from the B2 mockup:
@@ -82,12 +83,15 @@ export default function JobCard({ job }: { job: JobCardData }) {
             {salary}
           </span>
         ) : null}
-        <Link
-          href={`/jobs/${job.id}`}
-          className="ml-auto rounded-lg border border-navy-300 px-4 py-1.5 text-sm font-semibold text-navy-800 transition hover:bg-navy-800 hover:text-white"
-        >
-          View Details
-        </Link>
+        <div className="ml-auto flex items-center gap-2">
+          <SaveJobButton jobId={job.id} variant="card" />
+          <Link
+            href={`/jobs/${job.id}`}
+            className="rounded-lg border border-navy-300 px-4 py-1.5 text-sm font-semibold text-navy-800 transition hover:bg-navy-800 hover:text-white"
+          >
+            View Details
+          </Link>
+        </div>
       </div>
     </article>
   );

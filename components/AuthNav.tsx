@@ -7,16 +7,19 @@ import type { User } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase";
 
 /**
- * Header auth state — Phase 3.
+ * Header auth state — Phase 3, candidate links added in Phase 4.
  * Signed out: Sign In + Post a Job (as before). Signed in: the user's
- * initial in a circle + their name, Post a Job stays, and a Log out
- * button replaces Sign In. The display name comes from the
- * public.profiles row, falling back to the auth metadata / email.
+ * initial in a circle + their name (linking to My Profile), Post a
+ * Job stays, and a Log out button replaces Sign In. Signed-in
+ * candidates also get My Applications and Saved Jobs links. The
+ * display name and role come from the public.profiles row, falling
+ * back to the auth metadata / email.
  */
 export default function AuthNav() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [displayName, setDisplayName] = useState<string>("");
+  const [role, setRole] = useState<string>("");
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -28,12 +31,13 @@ export default function AuthNav() {
       setUser(nextUser);
       if (!nextUser) {
         setDisplayName("");
+        setRole("");
         setLoaded(true);
         return;
       }
       const { data } = await supabase
         .from("profiles")
-        .select("full_name")
+        .select("full_name, role")
         .eq("id", nextUser.id)
         .maybeSingle();
       if (!active) return;
@@ -44,6 +48,7 @@ export default function AuthNav() {
           nextUser.email ||
           "",
       );
+      setRole(data?.role ?? "");
       setLoaded(true);
     }
 
@@ -94,7 +99,27 @@ export default function AuthNav() {
 
   return (
     <div className="ml-auto flex items-center gap-4 text-sm font-semibold">
-      <span className="flex items-center gap-2" title={user.email ?? undefined}>
+      {role === "candidate" ? (
+        <>
+          <Link
+            href="/my/applications"
+            className="hidden text-slate-700 transition hover:text-navy-800 lg:inline"
+          >
+            My Applications
+          </Link>
+          <Link
+            href="/my/saved"
+            className="hidden text-slate-700 transition hover:text-navy-800 lg:inline"
+          >
+            Saved Jobs
+          </Link>
+        </>
+      ) : null}
+      <Link
+        href="/profile"
+        className="flex items-center gap-2"
+        title={user.email ?? undefined}
+      >
         <span
           aria-hidden
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-700 text-sm font-bold text-white"
@@ -104,7 +129,7 @@ export default function AuthNav() {
         <span className="max-w-[10rem] truncate text-slate-700">
           {displayName}
         </span>
-      </span>
+      </Link>
       {postAJob}
       <button
         type="button"
