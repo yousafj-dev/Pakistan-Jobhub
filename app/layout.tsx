@@ -4,6 +4,8 @@ import { site } from "@/lib/site";
 import { categories } from "@/lib/categories";
 import { categoryImages } from "@/lib/categoryImages";
 import { heroImage } from "@/lib/hero";
+import HeaderMenu from "@/components/HeaderMenu";
+import BackButton from "@/components/BackButton";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -62,13 +64,14 @@ export default function RootLayout({
       <body className="flex min-h-screen flex-col">
         <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
           <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
+            <HeaderMenu />
             <Link href="/" className="flex items-center gap-2.5">
               <LogoMark />
               <span className="text-xl font-extrabold tracking-tight text-navy-900">
                 {site.name}
               </span>
             </Link>
-            <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-slate-600">
+            <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-slate-600">
               {mainNav.map((item) => (
                 <Link
                   key={item.href + item.label}
@@ -79,7 +82,7 @@ export default function RootLayout({
                 </Link>
               ))}
             </nav>
-            <div className="ml-auto flex items-center gap-4 text-sm font-medium">
+            <div className="ml-auto flex items-center gap-4 text-sm font-semibold">
               <Link
                 href="/login"
                 className="text-slate-700 transition hover:text-navy-800"
@@ -96,6 +99,8 @@ export default function RootLayout({
           </div>
         </header>
 
+        <BackButton />
+
         <div className="flex-1">{children}</div>
 
         <footer className="bg-navy-950 text-navy-100">
@@ -105,7 +110,7 @@ export default function RootLayout({
                 <p className="text-lg font-bold text-white">{site.name}</p>
                 <p className="mt-1 text-sm text-navy-200">{site.tagline}</p>
               </div>
-              <nav className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
+              <nav className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
                 {footerNav.map((item) => (
                   <Link
                     key={item.href}
@@ -116,6 +121,35 @@ export default function RootLayout({
                   </Link>
                 ))}
               </nav>
+              <div className="text-sm">
+                <p className="font-bold text-white">Contact</p>
+                <ul className="mt-2 space-y-1.5 font-medium text-navy-200">
+                  <li>
+                    Email:{" "}
+                    <a
+                      href="mailto:yousafjanii028@gmail.com"
+                      className="underline transition hover:text-white"
+                    >
+                      yousafjanii028@gmail.com
+                    </a>
+                  </li>
+                  <li>
+                    <Link href="/contact" className="transition hover:text-white">
+                      Contact page
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/contact" className="transition hover:text-white">
+                      Report a job or scam
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/faqs" className="transition hover:text-white">
+                      FAQs
+                    </Link>
+                  </li>
+                </ul>
+              </div>
             </div>
             <p className="mt-8 border-t border-navy-800 pt-4 text-xs text-navy-300">
               © {new Date().getFullYear()} {site.name}. Every job listing is
