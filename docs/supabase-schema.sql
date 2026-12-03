@@ -337,3 +337,48 @@ create policy "resumes owner delete" on storage.objects
   for delete using (
     bucket_id = 'resumes' and auth.uid()::text = (storage.foldername(name))[1]
   );
+
+-- ============================================================
+-- Phase 5 additions (Employer tools) — also shipped separately as
+-- docs/supabase-phase5-policies.sql for projects that already ran
+-- the schema above. Employers may read the candidate profile and CV
+-- of candidates who applied to THEIR jobs (and nobody else's), and
+-- the public job page counts views through a security-definer
+-- function that only increments APPROVED jobs.
+-- ============================================================
+
+-- Employers can read the candidate profile of their applicants.
+create policy "candidate_profiles employer read" on public.candidate_profiles
+  for select using (
+    exists (
+      select 1 from public.applications a
+      join public.jobs j on j.id = a.job_id
+      join public.employers e on e.id = j.employer_id
+      where a.candidate_id = candidate_profiles.user_id
+        and e.owner_id = auth.uid()
+    )
+  );
+
+-- Employers can read the CV file of their applicants.
+create policy "resumes employer read" on storage.objects
+  for select using (
+    bucket_id = 'resumes'
+    and exists (
+      select 1 from public.applications a
+      join public.jobs j on j.id = a.job_id
+      join public.employers e on e.id = j.employer_id
+      where e.owner_id = auth.uid()
+        and a.candidate_id::text = (storage.foldername(name))[1]
+    )
+  );
+
+-- Public job-view counter (approved jobs only). Postgres grants
+-- EXECUTE on new functions to PUBLIC by default, so the anon role
+-- can call it via RPC while RLS still blocks direct updates.
+create or replace function public.increment_job_view(jid uuid)
+returns void
+language sql
+security definer
+as $$
+  update public.jobs set views = views + 1 where id = jid and status = 'approved';
+$$;
