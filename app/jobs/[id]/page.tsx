@@ -5,6 +5,7 @@ import { getJob, postedLabelFor, type Job } from "@/lib/jobs";
 import { site } from "@/lib/site";
 import ApplyPanel from "@/components/ApplyPanel";
 import SaveJobButton from "@/components/SaveJobButton";
+import JobViewCounter from "@/components/employer/JobViewCounter";
 
 type Params = Promise<{ id: string }>;
 
@@ -109,6 +110,9 @@ export default async function JobDetailsPage({ params }: { params: Params }) {
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-12">
+      {/* getJob only returns approved jobs, so this counts views of
+          live listings only (Phase 5). */}
+      <JobViewCounter jobId={job.id} />
       <Link
         href="/jobs"
         className="text-sm font-medium text-navy-700 hover:underline"

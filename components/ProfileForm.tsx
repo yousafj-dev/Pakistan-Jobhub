@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase";
@@ -39,7 +40,8 @@ function optionsWithCurrent(list: readonly string[], current: string) {
  * and manage their CV. Saves are plain upserts against the user's own
  * rows — Row Level Security (auth.uid() = id / user_id) is what
  * actually enforces ownership. Employer accounts see the shared
- * contact fields only; their company tools arrive in a later phase.
+ * contact fields only, with a pointer to the Employer Dashboard
+ * (Phase 5) where their company tools live.
  */
 export default function ProfileForm() {
   const router = useRouter();
@@ -334,8 +336,15 @@ export default function ProfileForm() {
           </>
         ) : (
           <p className="rounded-lg bg-navy-50 px-3 py-2 text-sm text-navy-800 ring-1 ring-navy-100">
-            This is an employer account. Company profile and job posting
-            tools will appear here in a later phase.
+            This is an employer account. Your company profile, job
+            posting and applicant tools live in the{" "}
+            <Link
+              href="/employer"
+              className="font-semibold text-navy-900 underline"
+            >
+              Employer Dashboard
+            </Link>
+            .
           </p>
         )}
 

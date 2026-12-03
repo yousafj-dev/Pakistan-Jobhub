@@ -11,9 +11,10 @@ import { getSupabase } from "@/lib/supabase";
  * Signed out: Sign In + Post a Job (as before). Signed in: the user's
  * initial in a circle + their name (linking to My Profile), Post a
  * Job stays, and a Log out button replaces Sign In. Signed-in
- * candidates also get My Applications and Saved Jobs links. The
- * display name and role come from the public.profiles row, falling
- * back to the auth metadata / email.
+ * candidates also get My Applications and Saved Jobs links, and
+ * employers get an Employer Dashboard link (Phase 5). The display
+ * name and role come from the public.profiles row, falling back to
+ * the auth metadata / email.
  */
 export default function AuthNav() {
   const router = useRouter();
@@ -114,6 +115,14 @@ export default function AuthNav() {
             Saved Jobs
           </Link>
         </>
+      ) : null}
+      {role === "employer" ? (
+        <Link
+          href="/employer"
+          className="hidden text-slate-700 transition hover:text-navy-800 lg:inline"
+        >
+          Employer Dashboard
+        </Link>
       ) : null}
       <Link
         href="/profile"

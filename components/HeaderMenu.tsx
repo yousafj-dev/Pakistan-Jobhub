@@ -137,6 +137,9 @@ export default function HeaderMenu() {
               { label: "Saved Jobs", href: "/my/saved" },
             ]
           : []),
+        ...(role === "employer"
+          ? [{ label: "Employer Dashboard", href: "/employer" }]
+          : []),
       ]
     : [];
 
