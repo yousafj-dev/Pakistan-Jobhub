@@ -12,15 +12,17 @@ import { getSupabase } from "@/lib/supabase";
  * initial in a circle + their name (linking to My Profile), Post a
  * Job stays, and a Log out button replaces Sign In. Signed-in
  * candidates also get My Applications and Saved Jobs links, and
- * employers get an Employer Dashboard link (Phase 5). The display
- * name and role come from the public.profiles row, falling back to
- * the auth metadata / email.
+ * employers get an Employer Dashboard link (Phase 5), and admins
+ * (role 'admin' or is_admin) get an Admin Panel link (Phase 6). The
+ * display name and role come from the public.profiles row, falling
+ * back to the auth metadata / email.
  */
 export default function AuthNav() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [displayName, setDisplayName] = useState<string>("");
   const [role, setRole] = useState<string>("");
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -33,12 +35,13 @@ export default function AuthNav() {
       if (!nextUser) {
         setDisplayName("");
         setRole("");
+        setIsAdmin(false);
         setLoaded(true);
         return;
       }
       const { data } = await supabase
         .from("profiles")
-        .select("full_name, role")
+        .select("full_name, role, is_admin")
         .eq("id", nextUser.id)
         .maybeSingle();
       if (!active) return;
@@ -50,6 +53,7 @@ export default function AuthNav() {
           "",
       );
       setRole(data?.role ?? "");
+      setIsAdmin(data?.is_admin === true);
       setLoaded(true);
     }
 
@@ -122,6 +126,14 @@ export default function AuthNav() {
           className="hidden text-slate-700 transition hover:text-navy-800 lg:inline"
         >
           Employer Dashboard
+        </Link>
+      ) : null}
+      {role === "admin" || isAdmin ? (
+        <Link
+          href="/admin"
+          className="hidden font-bold text-violet-700 transition hover:text-violet-900 lg:inline"
+        >
+          Admin Panel
         </Link>
       ) : null}
       <Link

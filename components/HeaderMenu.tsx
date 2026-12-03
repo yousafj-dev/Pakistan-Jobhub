@@ -130,6 +130,7 @@ export default function HeaderMenu() {
   const [mounted, setMounted] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<string>("");
+  const [isAdmin, setIsAdmin] = useState(false);
 
   // Portals need the DOM; only render the drawer after mount so SSR
   // and hydration stay clean.
@@ -149,15 +150,17 @@ export default function HeaderMenu() {
       setUser(nextUser);
       if (!nextUser) {
         setRole("");
+        setIsAdmin(false);
         return;
       }
       const { data } = await supabase
         .from("profiles")
-        .select("role")
+        .select("role, is_admin")
         .eq("id", nextUser.id)
         .maybeSingle();
       if (!active) return;
       setRole(data?.role ?? "");
+      setIsAdmin(data?.is_admin === true);
     }
 
     supabase.auth
@@ -190,6 +193,9 @@ export default function HeaderMenu() {
           : []),
         ...(role === "employer"
           ? [{ label: "Employer Dashboard", href: "/employer" }]
+          : []),
+        ...(role === "admin" || isAdmin
+          ? [{ label: "Admin Panel", href: "/admin" }]
           : []),
       ]
     : [];
