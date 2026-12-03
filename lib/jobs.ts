@@ -1,16 +1,18 @@
 import type { JobCardData } from "@/components/JobCard";
+import { getSupabase } from "@/lib/supabase";
 
 /**
- * Job data access — Phase 2.
+ * Job data access — Phase 3.
  *
- * PHASE 3 NOTE: the database (a dedicated Supabase project for this
- * platform) arrives in Phase 3. When it does, ONLY this file changes:
- * `getJobs()` / `getJob()` will query Supabase instead of returning
- * empty results, and every page keeps working untouched. The `Job`
- * type below mirrors the planned `jobs` table.
+ * Reads from this platform's dedicated Supabase project. Row Level
+ * Security already limits anonymous reads to jobs with
+ * status = 'approved'; the queries below filter on that explicitly as
+ * well. The `Job` type mirrors the `jobs` table (joined with the
+ * employer's company row).
  *
- * There are deliberately NO sample jobs here — the platform's trust
- * rule is that only real, admin-approved listings are ever shown.
+ * There are deliberately NO sample jobs anywhere — the platform's
+ * trust rule is that only real, admin-approved listings are ever
+ * shown, so an empty database honestly renders the empty states.
  */
 export interface Job {
   id: string;
@@ -168,21 +170,101 @@ export function filterJobs(jobs: Job[], filters: JobFilters): Job[] {
   });
 }
 
+/** Row shape returned by the jobs query (jobs + joined employer). */
+interface JobRow {
+  id: string;
+  title: string;
+  description: string;
+  responsibilities: string | null;
+  requirements: string | null;
+  city: string;
+  province: string | null;
+  category_slug: string;
+  job_type: string;
+  arrangement: string | null;
+  experience: string | null;
+  education: string | null;
+  salary_min: number | null;
+  salary_max: number | null;
+  is_featured: boolean;
+  deadline: string | null;
+  created_at: string;
+  employers: { company_name: string; slug: string } | null;
+}
+
+const JOB_COLUMNS =
+  "id, title, description, responsibilities, requirements, city, province, " +
+  "category_slug, job_type, arrangement, experience, education, salary_min, " +
+  "salary_max, is_featured, deadline, created_at, " +
+  "employers(company_name, slug)";
+
+/** The DB stores responsibilities/requirements as one text block;
+ *  the site renders them as bullet lists, one item per line. */
+function splitLines(text: string | null): string[] {
+  if (!text) return [];
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+function toJob(row: JobRow): Job {
+  return {
+    id: row.id,
+    title: row.title,
+    company: row.employers?.company_name ?? "",
+    companySlug: row.employers?.slug ?? "",
+    city: row.city,
+    province: row.province ?? "",
+    categorySlug: row.category_slug,
+    type: row.job_type,
+    arrangement: row.arrangement ?? undefined,
+    experience: row.experience ?? "",
+    education: row.education ?? "",
+    salaryMin: row.salary_min ?? undefined,
+    salaryMax: row.salary_max ?? undefined,
+    description: row.description,
+    responsibilities: splitLines(row.responsibilities),
+    requirements: splitLines(row.requirements),
+    deadline: row.deadline ?? "",
+    postedAt: row.created_at.slice(0, 10),
+    featured: row.is_featured,
+  };
+}
+
 /**
- * All published (admin-approved) jobs, newest first.
- * Phase 2: no database yet, so this honestly returns an empty list.
- * Phase 3: replace the body with a Supabase query — nothing else changes.
+ * All published (admin-approved) jobs, newest first, read live from
+ * Supabase. On any query error this returns an empty list, so the
+ * pages fall back to their honest "no jobs yet" state rather than
+ * breaking.
  */
 export async function getJobs(): Promise<Job[]> {
-  return [];
+  const { data, error } = await getSupabase()
+    .from("jobs")
+    .select(JOB_COLUMNS)
+    .eq("status", "approved")
+    .order("created_at", { ascending: false });
+  if (error || !data) {
+    if (error) console.error("getJobs failed:", error.message);
+    return [];
+  }
+  return (data as unknown as JobRow[]).map(toJob);
 }
 
 /**
  * One published job by id, or undefined when it does not exist, has
  * expired, or has not been approved yet.
- * Phase 3: replace the body with a Supabase query — nothing else changes.
  */
 export async function getJob(id: string): Promise<Job | undefined> {
-  const jobs = await getJobs();
-  return jobs.find((job) => job.id === id);
+  const { data, error } = await getSupabase()
+    .from("jobs")
+    .select(JOB_COLUMNS)
+    .eq("id", id)
+    .eq("status", "approved")
+    .maybeSingle();
+  if (error || !data) {
+    if (error) console.error("getJob failed:", error.message);
+    return undefined;
+  }
+  return toJob(data as unknown as JobRow);
 }

@@ -222,8 +222,8 @@ export default async function JobDetailsPage({ params }: { params: Params }) {
               Apply Now
             </Link>
             <p className="text-sm text-slate-500">
-              Applying needs a free account — accounts open in the next phase,
-              registration is not live yet. Applying is always free; never pay
+              Applying needs a free account — sign in or register to apply.
+              Applying is always free; never pay
               anyone for a job.
             </p>
           </div>

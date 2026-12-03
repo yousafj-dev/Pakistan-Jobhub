@@ -10,19 +10,6 @@
 -- ---------- helpers ----------
 create extension if not exists "pgcrypto";
 
--- Is the current user an admin? (profiles.is_admin, set only by an admin)
-create or replace function public.is_admin()
-returns boolean
-language sql
-security definer
-stable
-as $$
-  select coalesce(
-    (select is_admin from public.profiles where id = auth.uid()),
-    false
-  );
-$$;
-
 -- ---------- profiles (one row per auth user) ----------
 create table if not exists public.profiles (
   id            uuid primary key references auth.users (id) on delete cascade,
@@ -36,6 +23,21 @@ create table if not exists public.profiles (
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
 );
+
+-- Is the current user an admin? (profiles.is_admin, set only by an admin)
+-- NOTE: defined AFTER the profiles table — a SQL-language function body is
+-- validated at creation time and fails if the table does not exist yet.
+create or replace function public.is_admin()
+returns boolean
+language sql
+security definer
+stable
+as $$
+  select coalesce(
+    (select is_admin from public.profiles where id = auth.uid()),
+    false
+  );
+$$;
 
 -- ---------- categories (seeded, admin-editable later) ----------
 create table if not exists public.categories (
@@ -295,6 +297,32 @@ create policy "notifications own" on public.notifications
 -- audit log: admins only
 create policy "audit admin only" on public.admin_audit_logs
   for all using (public.is_admin()) with check (public.is_admin());
+
+-- ============================================================
+-- API grants (Part 4 — added 3 Dec after a live check showed
+-- "permission denied for table categories": tables created via the
+-- SQL editor are NOT auto-exposed to the Data API in new projects.
+-- RLS policies above still control WHICH rows each role can touch;
+-- profiles is deliberately NOT granted to anon (phone numbers).
+-- ============================================================
+grant select on public.categories to anon, authenticated;
+grant select on public.jobs to anon, authenticated;
+grant select on public.employers to anon, authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.candidate_profiles to authenticated;
+grant select, insert, update, delete on public.applications to authenticated;
+grant select, insert, update, delete on public.saved_jobs to authenticated;
+grant select, insert, update, delete on public.reports to authenticated;
+grant select, insert, update, delete on public.notifications to authenticated;
+grant select, insert, update, delete on public.admin_audit_logs to authenticated;
+grant insert, update, delete on public.categories to authenticated;
+grant insert, update, delete on public.employers to authenticated;
+grant insert, update, delete on public.jobs to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+alter default privileges in schema public
+  grant select, insert, update, delete on tables to authenticated;
+alter default privileges in schema public
+  grant select on tables to anon;
 
 -- resumes bucket: owner uploads/reads their own CV (path = user id / file)
 create policy "resumes owner upload" on storage.objects

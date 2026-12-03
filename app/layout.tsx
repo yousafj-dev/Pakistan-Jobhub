@@ -6,6 +6,7 @@ import { categoryImages } from "@/lib/categoryImages";
 import { heroImage } from "@/lib/hero";
 import HeaderMenu from "@/components/HeaderMenu";
 import BackButton from "@/components/BackButton";
+import AuthNav from "@/components/AuthNav";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -82,20 +83,7 @@ export default function RootLayout({
                 </Link>
               ))}
             </nav>
-            <div className="ml-auto flex items-center gap-4 text-sm font-semibold">
-              <Link
-                href="/login"
-                className="text-slate-700 transition hover:text-navy-800"
-              >
-                Sign In
-              </Link>
-              <Link
-                href="/register"
-                className="rounded-lg bg-accent-600 px-4 py-2 font-semibold text-white shadow-sm transition hover:bg-accent-700"
-              >
-                Post a Job
-              </Link>
-            </div>
+            <AuthNav />
           </div>
         </header>
 
