@@ -20,7 +20,7 @@ function InfoCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-navy-100">
+    <div className="rounded-2xl bg-white p-6 shadow ring-1 ring-navy-200">
       <h2 className="font-bold text-navy-950">{title}</h2>
       <div className="mt-2 text-sm leading-relaxed text-slate-600">
         {children}
@@ -85,7 +85,7 @@ export default function ContactPage() {
         </InfoCard>
       </div>
 
-      <section className="mt-10 max-w-2xl rounded-2xl bg-white p-6 shadow-sm ring-1 ring-navy-100">
+      <section className="mt-10 max-w-2xl rounded-2xl bg-white p-6 shadow ring-1 ring-navy-200">
         <h2 className="text-lg font-bold text-navy-950">Send a message</h2>
         <form className="mt-5 space-y-5" aria-describedby="form-note">
           <div className="grid gap-5 sm:grid-cols-2">

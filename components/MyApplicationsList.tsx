@@ -105,7 +105,7 @@ export default function MyApplicationsList() {
       {rows.map((row) => (
         <li
           key={row.id}
-          className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-navy-100"
+          className="rounded-2xl bg-white p-5 shadow ring-1 ring-navy-200"
         >
           <div className="flex flex-wrap items-start gap-3">
             <div className="min-w-0 flex-1">

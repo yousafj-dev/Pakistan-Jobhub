@@ -102,7 +102,7 @@ export default function HomePage() {
         <div className="flex items-end justify-between gap-4">
           <div>
             <h2 className="section-title">Popular Categories</h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-base font-medium text-slate-600">
               Explore roles across top industries
             </p>
           </div>
@@ -121,7 +121,7 @@ export default function HomePage() {
       </section>
 
       {/* Latest jobs — honest empty state until verified employers post */}
-      <section className="bg-slate-50">
+      <section className="bg-white shadow-sm">
         <div className="mx-auto w-full max-w-6xl px-4 py-14">
           <h2 className="section-title">Latest Jobs</h2>
           <div className="empty-state mt-6">
@@ -138,7 +138,7 @@ export default function HomePage() {
       <section className="mx-auto w-full max-w-6xl px-4 py-14">
         <div className="flex items-center gap-3">
           <h2 className="section-title">Featured Jobs</h2>
-          <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-amber-800">
+          <span className="rounded-full bg-amber-100 px-2.5 py-1 text-sm font-semibold uppercase tracking-wide text-amber-800">
             Sponsored
           </span>
         </div>
@@ -152,7 +152,7 @@ export default function HomePage() {
       </section>
 
       {/* Top companies — empty state until employers are verified */}
-      <section className="bg-slate-50">
+      <section className="bg-white shadow-sm">
         <div className="mx-auto w-full max-w-6xl px-4 py-14">
           <h2 className="section-title">Top Companies</h2>
           <div className="empty-state mt-6">

@@ -17,9 +17,9 @@ export default function CareerTipsPage() {
         {articles.map((article) => (
           <article
             key={article.slug}
-            className="flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-navy-100 transition hover:shadow-md"
+            className="flex flex-col rounded-2xl bg-white p-6 shadow ring-1 ring-navy-200 transition hover:shadow-md"
           >
-            <p className="text-xs font-medium uppercase tracking-wide text-emerald-700">
+            <p className="text-sm font-semibold uppercase tracking-wide text-emerald-700">
               {article.readingTime}
             </p>
             <h2 className="mt-2 text-lg font-bold leading-snug text-navy-950">

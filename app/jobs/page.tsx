@@ -99,9 +99,27 @@ export default async function JobsPage({
       </p>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[280px_1fr]">
-        {/* Filter sidebar — GET form, state lives in the URL */}
-        <aside className="h-fit rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <form action="/jobs" method="get" className="space-y-6">
+        {/* Filter sidebar — GET form, state lives in the URL. The
+            tinted "Filters" header band marks this as the page's
+            active control panel, standing out from the page tint. */}
+        <aside className="h-fit overflow-hidden rounded-xl border border-slate-300 bg-white shadow">
+          <div className="flex items-center gap-2 border-b border-navy-100 bg-navy-50 px-5 py-3.5">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              className="h-5 w-5 text-navy-700"
+              aria-hidden
+            >
+              <path d="M4 7h16" />
+              <path d="M7 12h10" />
+              <path d="M10 17h4" />
+            </svg>
+            <h2 className="text-base font-bold text-navy-900">Filters</h2>
+          </div>
+          <form action="/jobs" method="get" className="space-y-6 p-5">
             <div>
               <label htmlFor="q" className="text-sm font-semibold text-navy-900">
                 Keyword
@@ -153,7 +171,7 @@ export default async function JobsPage({
                 ))}
               </select>
               {location && !selectedCity ? (
-                <p className="mt-1.5 text-xs text-slate-500">
+                <p className="mt-1.5 text-sm font-medium text-slate-600">
                   Showing results for: {location}
                 </p>
               ) : null}
@@ -161,7 +179,7 @@ export default async function JobsPage({
 
             <fieldset>
               <legend className="text-sm font-semibold text-navy-900">Job type</legend>
-              <div className="mt-2 space-y-1.5 text-sm text-slate-600">
+              <div className="mt-2 space-y-2 text-base font-medium text-slate-700">
                 {jobTypes.map((type) => (
                   <label key={type} className="flex items-center gap-2">
                     <input
@@ -181,7 +199,7 @@ export default async function JobsPage({
               <legend className="text-sm font-semibold text-navy-900">
                 Work arrangement
               </legend>
-              <div className="mt-2 space-y-1.5 text-sm text-slate-600">
+              <div className="mt-2 space-y-2 text-base font-medium text-slate-700">
                 {arrangements.map((arrangement) => (
                   <label key={arrangement} className="flex items-center gap-2">
                     <input
@@ -233,7 +251,7 @@ export default async function JobsPage({
                   </option>
                 ))}
               </select>
-              <p className="mt-1.5 text-xs text-slate-500">
+              <p className="mt-1.5 text-sm font-medium text-slate-600">
                 Shows jobs you qualify for with this education.
               </p>
             </div>
@@ -273,7 +291,7 @@ export default async function JobsPage({
             {hasActiveFilters ? (
               <Link
                 href="/jobs"
-                className="block text-center text-sm font-medium text-navy-700 hover:underline"
+                className="block text-center text-sm font-semibold text-navy-700 hover:underline"
               >
                 Clear all filters
               </Link>
@@ -303,14 +321,14 @@ export default async function JobsPage({
               </p>
               <Link
                 href="/jobs"
-                className="mt-4 inline-block font-medium text-navy-700 hover:underline"
+                className="mt-4 inline-block font-semibold text-navy-700 hover:underline"
               >
                 Clear all filters
               </Link>
             </div>
           ) : (
             <>
-              <p className="text-sm text-slate-500">
+              <p className="text-[15px] font-semibold text-slate-600">
                 {results.length} {results.length === 1 ? "job" : "jobs"} found
               </p>
               <div className="mt-4 grid gap-4">

@@ -50,7 +50,7 @@ export default function JobCard({ job }: { job: JobCardData }) {
   const initial = (job.company.trim()[0] || "J").toUpperCase();
 
   return (
-    <article className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-navy-100 transition hover:shadow-md">
+    <article className="rounded-2xl bg-white p-5 shadow ring-1 ring-navy-200 transition hover:shadow-md">
       <div className="flex items-start gap-3.5">
         <span
           aria-hidden
@@ -64,11 +64,11 @@ export default function JobCard({ job }: { job: JobCardData }) {
               {job.title}
             </Link>
           </h3>
-          <p className="mt-0.5 text-sm text-navy-600">
+          <p className="mt-0.5 text-[15px] font-medium text-navy-700">
             {job.company} • {job.city}, Pakistan • {job.type}
           </p>
         </div>
-        <span className="shrink-0 text-xs text-navy-400">
+        <span className="shrink-0 text-sm font-medium text-navy-500">
           Posted {job.postedLabel}
         </span>
       </div>
@@ -79,7 +79,7 @@ export default function JobCard({ job }: { job: JobCardData }) {
           </span>
         ) : null}
         {salary ? (
-          <span className="rounded-md bg-navy-50 px-2.5 py-1 text-xs font-medium text-navy-700 ring-1 ring-navy-100">
+          <span className="rounded-md bg-navy-50 px-2.5 py-1 text-sm font-semibold text-navy-700 ring-1 ring-navy-100">
             {salary}
           </span>
         ) : null}

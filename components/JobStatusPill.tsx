@@ -5,7 +5,7 @@ export default function JobStatusPill({ status }: { status: string }) {
   const meta = jobStatusMeta(status);
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${meta.classes}`}
+      className={`inline-flex items-center rounded-full px-2.5 py-1 text-sm font-semibold ${meta.classes}`}
     >
       {meta.label}
     </span>

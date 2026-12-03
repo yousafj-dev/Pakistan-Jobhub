@@ -7,6 +7,7 @@ import { heroImage } from "@/lib/hero";
 import HeaderMenu from "@/components/HeaderMenu";
 import BackButton from "@/components/BackButton";
 import AuthNav from "@/components/AuthNav";
+import NavLinks from "@/components/NavLinks";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,14 +17,6 @@ export const metadata: Metadata = {
   },
   description: site.description,
 };
-
-const mainNav = [
-  { label: "Jobs", href: "/jobs" },
-  { label: "Companies", href: "/companies" },
-  { label: "Career Advice", href: "/career-tips" },
-  { label: "Resources", href: "/help" },
-  { label: "About", href: "/about" },
-];
 
 const footerNav = [
   { label: "About", href: "/about" },
@@ -72,17 +65,7 @@ export default function RootLayout({
                 {site.name}
               </span>
             </Link>
-            <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-slate-600">
-              {mainNav.map((item) => (
-                <Link
-                  key={item.href + item.label}
-                  href={item.href}
-                  className="transition hover:text-navy-800"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
+            <NavLinks />
             <AuthNav />
           </div>
         </header>
@@ -139,12 +122,12 @@ export default function RootLayout({
                 </ul>
               </div>
             </div>
-            <p className="mt-8 border-t border-navy-800 pt-4 text-xs text-navy-300">
+            <p className="mt-8 border-t border-navy-800 pt-4 text-sm font-medium text-navy-200">
               © {new Date().getFullYear()} {site.name}. Every job listing is
               reviewed and approved before it is published. We never charge job
               seekers to apply, and we never guarantee employment.
             </p>
-            <details className="mt-4 text-xs text-navy-300">
+            <details className="mt-4 text-sm font-medium text-navy-200">
               <summary className="cursor-pointer font-medium text-navy-200 hover:text-white">
                 Photo credits
               </summary>

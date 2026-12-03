@@ -47,7 +47,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-navy-100">
+    <section className="rounded-2xl bg-white p-6 shadow ring-1 ring-navy-200">
       <h2 className="text-lg font-bold text-navy-950">{title}</h2>
       <div className="mt-3 text-[15px] leading-relaxed text-slate-700">
         {children}
@@ -121,7 +121,7 @@ export default async function JobDetailsPage({ params }: { params: Params }) {
       </Link>
 
       {/* Header — JobCard-style summary */}
-      <header className="mt-4 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-navy-100">
+      <header className="mt-4 rounded-2xl bg-white p-6 shadow ring-1 ring-navy-200">
         <div className="flex flex-wrap items-start gap-4">
           <span
             aria-hidden
@@ -141,16 +141,16 @@ export default async function JobDetailsPage({ params }: { params: Params }) {
                 </span>
               ) : null}
               {salary ? (
-                <span className="rounded-md bg-navy-50 px-2.5 py-1 text-xs font-medium text-navy-700 ring-1 ring-navy-100">
+                <span className="rounded-md bg-navy-50 px-2.5 py-1 text-sm font-semibold text-navy-700 ring-1 ring-navy-100">
                   {salary}
                 </span>
               ) : null}
               {category ? (
-                <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                <span className="rounded-md bg-slate-100 px-2.5 py-1 text-sm font-semibold text-slate-700">
                   {category.name}
                 </span>
               ) : null}
-              <span className="text-xs text-navy-400">
+              <span className="text-sm font-medium text-navy-500">
                 Posted {postedLabelFor(job.postedAt)} • {formatDate(job.postedAt)}
               </span>
             </div>

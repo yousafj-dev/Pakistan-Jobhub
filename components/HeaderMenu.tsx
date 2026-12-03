@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { site } from "@/lib/site";
 import { categories } from "@/lib/categories";
@@ -73,8 +73,59 @@ function FilterSelect({
   );
 }
 
+/**
+ * One drawer navigation row. The row for the page the user is
+ * currently on gets a filled navy-tint background + bold text (the
+ * same active-section marking as the desktop NavLinks), extended
+ * slightly past the text via negative margins so the highlight reads
+ * as a proper band.
+ */
+function DrawerLink({
+  href,
+  label,
+  active,
+  onClick,
+}: {
+  href: string;
+  label: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      aria-current={active ? "page" : undefined}
+      className={`-mx-3 flex items-center justify-between rounded-lg px-3 py-3 text-base transition ${
+        active
+          ? "bg-navy-100 font-bold text-navy-950"
+          : "font-semibold text-navy-900 hover:text-navy-600"
+      }`}
+    >
+      {label}
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={`h-4 w-4 ${active ? "text-navy-600" : "text-navy-300"}`}
+        aria-hidden
+      >
+        <path d="M9 6l6 6-6 6" />
+      </svg>
+    </Link>
+  );
+}
+
 export default function HeaderMenu() {
   const router = useRouter();
+  const pathname = usePathname() ?? "";
+  const linkActive = (href: string) =>
+    href === "/"
+      ? pathname === "/"
+      : pathname === href || pathname.startsWith(`${href}/`);
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -230,72 +281,46 @@ export default function HeaderMenu() {
                     <ul className="divide-y divide-navy-100 px-5">
                       {menuLinks.map((item) => (
                         <li key={item.href}>
-                          <Link
+                          <DrawerLink
                             href={item.href}
+                            label={item.label}
+                            active={linkActive(item.href)}
                             onClick={close}
-                            className="flex w-full items-center justify-between py-3 text-base font-semibold text-navy-900 transition hover:text-navy-600"
-                          >
-                            {item.label}
-                            <svg
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              className="h-4 w-4 text-navy-300"
-                              aria-hidden
-                            >
-                              <path d="M9 6l6 6-6 6" />
-                            </svg>
-                          </Link>
+                          />
                         </li>
                       ))}
                     </ul>
                   </nav>
 
                   {accountLinks.length ? (
-                    <div className="border-t border-slate-200 px-5 py-4">
-                      <h2 className="text-sm font-bold uppercase tracking-wide text-navy-900">
+                    <div className="border-t border-slate-200 pb-4">
+                      <h2 className="bg-navy-50 px-5 py-3 text-sm font-bold uppercase tracking-wide text-navy-900">
                         My Account
                       </h2>
-                      <ul className="mt-1 divide-y divide-navy-100">
+                      <ul className="mt-1 divide-y divide-navy-100 px-5">
                         {accountLinks.map((item) => (
                           <li key={item.href}>
-                            <Link
+                            <DrawerLink
                               href={item.href}
+                              label={item.label}
+                              active={linkActive(item.href)}
                               onClick={close}
-                              className="flex w-full items-center justify-between py-3 text-base font-semibold text-navy-900 transition hover:text-navy-600"
-                            >
-                              {item.label}
-                              <svg
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                className="h-4 w-4 text-navy-300"
-                                aria-hidden
-                              >
-                                <path d="M9 6l6 6-6 6" />
-                              </svg>
-                            </Link>
+                            />
                           </li>
                         ))}
                       </ul>
                     </div>
                   ) : null}
 
-                  <div className="border-t border-slate-200 px-5 py-5">
-                    <h2 className="text-sm font-bold uppercase tracking-wide text-navy-900">
+                  <div className="border-t border-slate-200 pb-5">
+                    <h2 className="bg-navy-50 px-5 py-3 text-sm font-bold uppercase tracking-wide text-navy-900">
                       Job Filters
                     </h2>
                     <form
                       action="/jobs"
                       method="get"
                       onSubmit={close}
-                      className="mt-3 space-y-4"
+                      className="mt-4 space-y-4 px-5"
                     >
                       <FilterSelect
                         id="menu-category"

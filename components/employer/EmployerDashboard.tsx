@@ -15,7 +15,7 @@ interface Stats {
 
 function StatCard({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-navy-100">
+    <div className="rounded-2xl bg-white p-5 shadow ring-1 ring-navy-200">
       <p className="text-3xl font-extrabold text-navy-950">{value}</p>
       <p className="mt-1 text-sm font-medium text-slate-600">{label}</p>
     </div>
@@ -25,7 +25,7 @@ function StatCard({ label, value }: { label: string; value: number }) {
 function CompanyCard({ employer }: { employer: EmployerRow | null }) {
   if (!employer) {
     return (
-      <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-navy-100">
+      <section className="rounded-2xl bg-white p-6 shadow ring-1 ring-navy-200">
         <h2 className="text-lg font-bold text-navy-950">
           Start with your company profile
         </h2>
@@ -44,7 +44,7 @@ function CompanyCard({ employer }: { employer: EmployerRow | null }) {
   const initial = (employer.company_name.trim()[0] || "C").toUpperCase();
 
   return (
-    <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-navy-100">
+    <section className="rounded-2xl bg-white p-6 shadow ring-1 ring-navy-200">
       <div className="flex flex-wrap items-start gap-4">
         <span
           aria-hidden
@@ -56,7 +56,7 @@ function CompanyCard({ employer }: { employer: EmployerRow | null }) {
           <h2 className="flex flex-wrap items-center gap-2 text-xl font-extrabold text-navy-950">
             {employer.company_name}
             {employer.is_verified ? (
-              <span className="rounded-md bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
+              <span className="rounded-md bg-emerald-600 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-white">
                 Verified
               </span>
             ) : null}
@@ -153,7 +153,7 @@ function DashboardInner({ employer }: { employer: EmployerRow | null }) {
             />
           </section>
 
-          <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-navy-100">
+          <section className="rounded-2xl bg-white p-6 shadow ring-1 ring-navy-200">
             <h2 className="text-lg font-bold text-navy-950">Quick links</h2>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link href="/employer/jobs/new" className="btn-accent">

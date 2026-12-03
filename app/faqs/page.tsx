@@ -161,7 +161,7 @@ export default function FaqsPage() {
         {faqs.map((faq) => (
           <details
             key={faq.question}
-            className="group rounded-2xl bg-white p-5 shadow-sm ring-1 ring-navy-100"
+            className="group rounded-2xl bg-white p-5 shadow ring-1 ring-navy-200"
           >
             <summary className="cursor-pointer list-none font-bold text-navy-950 marker:hidden [&::-webkit-details-marker]:hidden">
               <span className="flex items-center justify-between gap-3">

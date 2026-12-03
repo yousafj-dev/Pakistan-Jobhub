@@ -10,7 +10,7 @@ export default function CompanyCard({ company }: { company: Company }) {
   const initial = (company.name.trim()[0] || "C").toUpperCase();
 
   return (
-    <article className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-navy-100 transition hover:shadow-md">
+    <article className="rounded-2xl bg-white p-5 shadow ring-1 ring-navy-200 transition hover:shadow-md">
       <div className="flex items-start gap-3.5">
         <span
           aria-hidden
@@ -22,18 +22,18 @@ export default function CompanyCard({ company }: { company: Company }) {
           <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold text-navy-950">
             {company.name}
             {company.verified ? (
-              <span className="rounded-md bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
+              <span className="rounded-md bg-emerald-600 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-white">
                 Verified
               </span>
             ) : null}
           </h3>
-          <p className="mt-0.5 text-sm text-navy-600">
+          <p className="mt-0.5 text-[15px] font-medium text-navy-700">
             {company.industry} • {company.city}, {company.province}
           </p>
         </div>
       </div>
       {company.about ? (
-        <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600">
+        <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-slate-700">
           {company.about}
         </p>
       ) : null}
