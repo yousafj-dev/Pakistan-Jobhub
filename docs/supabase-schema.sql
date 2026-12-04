@@ -382,3 +382,63 @@ security definer
 as $$
   update public.jobs set views = views + 1 where id = jid and status = 'approved';
 $$;
+
+-- ============================================================
+-- Phase 6 additions (Admin panel) — also in
+-- docs/supabase-phase6-policies.sql. Reports had select + insert
+-- policies only; the admin panel's status changer needs UPDATE,
+-- gated on public.is_admin() like every other admin write.
+-- ============================================================
+create policy "reports admin update" on public.reports
+  for update using (public.is_admin()) with check (public.is_admin());
+
+-- ============================================================
+-- Phase 7 additions (Monetization — manual payment flow) — also
+-- in docs/supabase-phase7.sql. No payment gateway: the employer
+-- sends the plan price by JazzCash/Easypaisa, submits the
+-- transaction reference on /employer/upgrade, and an admin
+-- verifies it in /admin/payments before the plan activates.
+-- Adds employers.plan_expires_at and the public.payments table
+-- (employers insert + read their own requests; admins read all
+-- and update status).
+-- ============================================================
+
+alter table public.employers
+  add column if not exists plan_expires_at timestamptz;
+
+create table if not exists public.payments (
+  id              uuid primary key default gen_random_uuid(),
+  employer_id     uuid not null references public.employers (id) on delete cascade,
+  plan            text not null check (plan in ('basic', 'featured', 'premium')),
+  amount          integer not null,
+  method          text not null,
+  transaction_ref text not null,
+  status          text not null default 'pending'
+                  check (status in ('pending', 'approved', 'rejected')),
+  created_at      timestamptz not null default now(),
+  reviewed_at     timestamptz
+);
+
+create index if not exists payments_employer_idx
+  on public.payments (employer_id, created_at desc);
+create index if not exists payments_status_idx
+  on public.payments (status, created_at desc);
+
+alter table public.payments enable row level security;
+
+create policy "payments employer insert" on public.payments
+  for insert with check (
+    exists (select 1 from public.employers e
+            where e.id = payments.employer_id and e.owner_id = auth.uid())
+  );
+create policy "payments employer read" on public.payments
+  for select using (
+    exists (select 1 from public.employers e
+            where e.id = payments.employer_id and e.owner_id = auth.uid())
+    or public.is_admin()
+  );
+create policy "payments admin update" on public.payments
+  for update using (public.is_admin()) with check (public.is_admin());
+
+grant select, insert on public.payments to authenticated;
+grant update on public.payments to authenticated;
