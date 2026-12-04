@@ -19,6 +19,8 @@ export interface EmployerRow {
   logo_url: string | null;
   is_verified: boolean;
   plan: string;
+  /** Phase 7 column — absent until docs/supabase-phase7.sql is run. */
+  plan_expires_at?: string | null;
   created_at: string;
 }
 
@@ -31,11 +33,27 @@ const EMPLOYER_COLUMNS =
  * one yet. `employers` has no unique constraint on owner_id, so this
  * takes the earliest row and the company form's check-then-write logic
  * keeps it to one company per owner.
+ *
+ * The query first asks for the Phase 7 `plan_expires_at` column; if
+ * the database does not have it yet (the Phase 7 SQL has not been
+ * run), it retries with the base columns so employer tools keep
+ * working and simply show no expiry.
  */
 export async function fetchMyEmployer(
   userId: string,
 ): Promise<EmployerRow | null> {
-  const { data } = await getSupabase()
+  const supabase = getSupabase();
+  const withExpiry = await supabase
+    .from("employers")
+    .select(`${EMPLOYER_COLUMNS}, plan_expires_at`)
+    .eq("owner_id", userId)
+    .order("created_at", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  if (!withExpiry.error) {
+    return (withExpiry.data as unknown as EmployerRow | null) ?? null;
+  }
+  const { data } = await supabase
     .from("employers")
     .select(EMPLOYER_COLUMNS)
     .eq("owner_id", userId)

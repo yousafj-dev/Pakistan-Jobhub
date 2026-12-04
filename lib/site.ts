@@ -14,3 +14,18 @@ export const site = {
   country: "Pakistan",
   currency: "PKR",
 } as const;
+
+/**
+ * Manual plan-payment receiving numbers — Phase 7.
+ *
+ * There is no payment gateway: employers send the plan price to one
+ * of these numbers, then submit the transaction reference on the
+ * upgrade page; an admin verifies it before the plan activates.
+ *
+ * PLACEHOLDER VALUES — replace the numbers with the real receiving
+ * numbers before asking employers to pay. This is the only place
+ * they are defined; the upgrade page reads them from here.
+ */
+export const PAYMENT_METHODS: { label: string; number: string }[] = [
+  { label: "Easypaisa", number: "0317-6528688" },
+];

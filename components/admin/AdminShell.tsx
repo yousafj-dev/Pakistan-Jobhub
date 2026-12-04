@@ -19,6 +19,7 @@ export type AdminSection =
   | "dashboard"
   | "jobs"
   | "companies"
+  | "payments"
   | "applications"
   | "reports"
   | "users"
@@ -62,6 +63,18 @@ const NAV_ITEMS: {
         <path d="M3 21h18" />
         <path d="M5 21V7l7-4 7 4v14" />
         <path d="M9 21v-4h6v4" />
+      </>
+    ),
+  },
+  {
+    key: "payments",
+    label: "Payments",
+    href: "/admin/payments",
+    icon: (
+      <>
+        <rect x="2" y="5" width="20" height="14" rx="2" />
+        <path d="M2 10h20" />
+        <path d="M6 15h4" />
       </>
     ),
   },
