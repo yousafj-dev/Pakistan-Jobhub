@@ -1,5 +1,6 @@
 import type { JobCardData } from "@/components/JobCard";
 import { getSupabase } from "@/lib/supabase";
+import { effectivePlanKey, PLANS } from "@/lib/plans";
 
 /**
  * Job data access — Phase 3.
@@ -107,6 +108,7 @@ export function toJobCardData(job: Job): JobCardData {
     salaryMin: job.salaryMin,
     salaryMax: job.salaryMax,
     postedLabel: postedLabelFor(job.postedAt),
+    featured: job.featured,
   };
 }
 
@@ -189,7 +191,12 @@ interface JobRow {
   is_featured: boolean;
   deadline: string | null;
   created_at: string;
-  employers: { company_name: string; slug: string } | null;
+  employers: {
+    company_name: string;
+    slug: string;
+    plan?: string | null;
+    plan_expires_at?: string | null;
+  } | null;
 }
 
 const JOB_COLUMNS =
@@ -197,6 +204,18 @@ const JOB_COLUMNS =
   "category_slug, job_type, arrangement, experience, education, salary_min, " +
   "salary_max, is_featured, deadline, created_at, " +
   "employers(company_name, slug)";
+
+/**
+ * Same columns plus the employer's plan fields, used to work out
+ * Featured placement (Phase 7). Only queried when the Phase 7 SQL
+ * has added `plan_expires_at`; callers fall back to JOB_COLUMNS
+ * when the database does not have the column yet.
+ */
+const JOB_COLUMNS_WITH_PLAN =
+  "id, title, description, responsibilities, requirements, city, province, " +
+  "category_slug, job_type, arrangement, experience, education, salary_min, " +
+  "salary_max, is_featured, deadline, created_at, " +
+  "employers(company_name, slug, plan, plan_expires_at)";
 
 /** The DB stores responsibilities/requirements as one text block;
  *  the site renders them as bullet lists, one item per line. */
@@ -228,7 +247,13 @@ function toJob(row: JobRow): Job {
     requirements: splitLines(row.requirements),
     deadline: row.deadline ?? "",
     postedAt: row.created_at.slice(0, 10),
-    featured: row.is_featured,
+    // Featured placement comes from the employer's EFFECTIVE plan
+    // (Featured/Premium), not from a per-job flag — Phase 7.
+    featured:
+      row.employers?.plan != null
+        ? PLANS[effectivePlanKey(row.employers.plan, row.employers.plan_expires_at)]
+            .featured
+        : row.is_featured,
   };
 }
 
@@ -239,7 +264,17 @@ function toJob(row: JobRow): Job {
  * breaking.
  */
 export async function getJobs(): Promise<Job[]> {
-  const { data, error } = await getSupabase()
+  const supabase = getSupabase();
+  const withPlan = await supabase
+    .from("jobs")
+    .select(JOB_COLUMNS_WITH_PLAN)
+    .eq("status", "approved")
+    .order("created_at", { ascending: false });
+  if (!withPlan.error && withPlan.data) {
+    return (withPlan.data as unknown as JobRow[]).map(toJob);
+  }
+  // Phase 7 column not in the database yet — retry without it.
+  const { data, error } = await supabase
     .from("jobs")
     .select(JOB_COLUMNS)
     .eq("status", "approved")
@@ -256,7 +291,17 @@ export async function getJobs(): Promise<Job[]> {
  * expired, or has not been approved yet.
  */
 export async function getJob(id: string): Promise<Job | undefined> {
-  const { data, error } = await getSupabase()
+  const supabase = getSupabase();
+  const withPlan = await supabase
+    .from("jobs")
+    .select(JOB_COLUMNS_WITH_PLAN)
+    .eq("id", id)
+    .eq("status", "approved")
+    .maybeSingle();
+  if (!withPlan.error && withPlan.data) {
+    return toJob(withPlan.data as unknown as JobRow);
+  }
+  const { data, error } = await supabase
     .from("jobs")
     .select(JOB_COLUMNS)
     .eq("id", id)

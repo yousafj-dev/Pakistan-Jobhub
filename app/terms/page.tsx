@@ -144,7 +144,27 @@ export default function TermsPage() {
         </p>
       </Section>
 
-      <Section title="11. Contact">
+      <Section title="11. Employer plans and payments">
+        <p>
+          Employers may buy a paid plan (Basic, Featured or Premium) at
+          the prices shown on the{" "}
+          <Link href="/pricing" className="font-medium text-navy-700 hover:underline">
+            pricing page
+          </Link>
+          . Payment is made manually by JazzCash or Easypaisa transfer
+          to the number shown on the upgrade page, and the employer
+          submits the transaction reference for verification. A plan
+          activates only after an admin has verified the payment, and
+          then runs for 30 days from activation; when it expires, the
+          account returns to the free plan. <strong>If a payment cannot
+          be verified, the plan is not activated.</strong> Each plan
+          limits how many active jobs the employer may run at once, as
+          shown on the pricing page. Job seekers are never charged,
+          under any plan.
+        </p>
+      </Section>
+
+      <Section title="12. Contact">
         <p>
           Questions about these terms? Reach us through the{" "}
           <Link href="/contact" className="font-medium text-navy-700 hover:underline">

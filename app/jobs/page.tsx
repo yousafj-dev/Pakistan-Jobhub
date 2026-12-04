@@ -77,7 +77,11 @@ export default async function JobsPage({
   };
 
   const allJobs = await getJobs();
-  const results = filterJobs(allJobs, filters);
+  // Featured-plan employers' jobs sort first (Phase 7); the rest
+  // keep getJobs' newest-first order.
+  const results = filterJobs(allJobs, filters).sort(
+    (a, b) => Number(b.featured ?? false) - Number(a.featured ?? false),
+  );
   const hasActiveFilters = Boolean(
     q ||
       category ||

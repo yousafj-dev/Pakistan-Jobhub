@@ -5,12 +5,14 @@ import Link from "next/link";
 import { getSupabase } from "@/lib/supabase";
 import EmployerGate from "@/components/employer/EmployerGate";
 import type { EmployerRow } from "@/lib/employer";
+import { formatPrice, isActiveJobStatus, planOf } from "@/lib/plans";
 
 interface Stats {
   totalJobs: number;
   pendingReview: number;
   live: number;
   totalApplicants: number;
+  activeJobs: number;
 }
 
 function StatCard({ label, value }: { label: string; value: number }) {
@@ -91,13 +93,80 @@ function CompanyCard({ employer }: { employer: EmployerRow | null }) {
   );
 }
 
+function PlanCard({ employer, activeJobs }: { employer: EmployerRow; activeJobs: number }) {
+  const plan = planOf(employer);
+  const atLimit = activeJobs >= plan.jobLimit;
+  const expiry = employer.plan_expires_at
+    ? new Date(employer.plan_expires_at).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : null;
+
+  return (
+    <section className="rounded-2xl bg-white p-6 shadow ring-1 ring-navy-200">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-bold text-navy-950">
+            Plan: {plan.name}
+            {plan.price > 0 ? (
+              <span className="text-slate-500">
+                {" "}
+                — {formatPrice(plan.price)} / {plan.days} days
+              </span>
+            ) : null}
+          </h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
+            <strong className="text-navy-900">
+              {activeJobs} of {plan.jobLimit}
+            </strong>{" "}
+            active jobs used
+            {plan.featured
+              ? " • your live jobs are shown as Featured"
+              : ""}
+            {expiry
+              ? plan.key === employer.plan
+                ? ` • plan active until ${expiry}`
+                : ` • paid plan ended ${expiry}`
+              : ""}
+          </p>
+          {atLimit ? (
+            <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-200">
+              You have reached your plan's active-job limit. Close a job
+              or upgrade your plan to post another one.
+            </p>
+          ) : null}
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Link
+            href="/pricing"
+            className="rounded-lg border border-navy-300 px-4 py-2 text-sm font-semibold text-navy-800 transition hover:bg-navy-800 hover:text-white"
+          >
+            Compare plans
+          </Link>
+          <Link href="/employer/upgrade" className="btn-accent">
+            Upgrade plan
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function DashboardInner({ employer }: { employer: EmployerRow | null }) {
   const [stats, setStats] = useState<Stats | null>(null);
 
   useEffect(() => {
     let active = true;
     if (!employer) {
-      setStats({ totalJobs: 0, pendingReview: 0, live: 0, totalApplicants: 0 });
+      setStats({
+        totalJobs: 0,
+        pendingReview: 0,
+        live: 0,
+        totalApplicants: 0,
+        activeJobs: 0,
+      });
       return;
     }
     (async () => {
@@ -127,6 +196,7 @@ function DashboardInner({ employer }: { employer: EmployerRow | null }) {
         pendingReview: jobs.filter((j) => j.status === "pending_review").length,
         live: jobs.filter((j) => j.status === "approved").length,
         totalApplicants,
+        activeJobs: jobs.filter((j) => isActiveJobStatus(j.status)).length,
       });
     })();
     return () => {
@@ -140,6 +210,8 @@ function DashboardInner({ employer }: { employer: EmployerRow | null }) {
 
       {employer ? (
         <>
+          <PlanCard employer={employer} activeJobs={stats?.activeJobs ?? 0} />
+
           <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <StatCard label="Total jobs posted" value={stats?.totalJobs ?? 0} />
             <StatCard

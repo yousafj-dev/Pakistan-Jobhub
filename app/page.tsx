@@ -3,7 +3,9 @@ import { site } from "@/lib/site";
 import { categories } from "@/lib/categories";
 import { cities, provinces } from "@/lib/locations";
 import { heroImage } from "@/lib/hero";
+import { getJobs, toJobCardData } from "@/lib/jobs";
 import CategoryCard from "@/components/CategoryCard";
+import JobCard from "@/components/JobCard";
 
 /**
  * The six homepage categories, in the approved mockup's order
@@ -36,7 +38,11 @@ const careerResources = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const allJobs = await getJobs();
+  // Featured = approved jobs whose employer's effective plan is
+  // Featured or Premium (Phase 7). Always labelled as sponsored.
+  const featuredJobs = allJobs.filter((job) => job.featured).slice(0, 6);
   return (
     <main>
       {/* Hero + search — photo background with navy overlay (Idea B2) */}
@@ -142,13 +148,21 @@ export default function HomePage() {
             Sponsored
           </span>
         </div>
-        <div className="empty-state mt-6">
-          <p className="text-sm">
-            This is a sponsored placement area. Featured jobs from employers
-            will appear here in a later phase and will always be clearly
-            labelled as sponsored.
-          </p>
-        </div>
+        {featuredJobs.length === 0 ? (
+          <div className="empty-state mt-6">
+            <p className="text-sm">
+              No featured jobs right now. Employers on a Featured or
+              Premium plan have their live jobs shown here — always
+              clearly labelled as sponsored.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-6 grid gap-4">
+            {featuredJobs.map((job) => (
+              <JobCard key={job.id} job={toJobCardData(job)} />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Top companies — empty state until employers are verified */}

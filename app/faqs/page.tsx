@@ -81,6 +81,33 @@ const faqs: { question: string; answer: React.ReactNode }[] = [
     ),
   },
   {
+    question: "How do employers pay for a plan?",
+    answer: (
+      <p>
+        There is no card payment and no payment gateway. On the{" "}
+        <Link
+          href="/employer/upgrade"
+          className="font-medium text-navy-700 hover:underline"
+        >
+          upgrade page
+        </Link>{" "}
+        you will see the JazzCash and Easypaisa numbers to send the plan
+        price to. Send the payment, then enter the transaction ID from
+        your receipt on the same page. An admin verifies the payment,
+        and your plan then activates for 30 days. If a payment cannot be
+        verified, the plan is not activated. Plan prices and limits are
+        on the{" "}
+        <Link
+          href="/pricing"
+          className="font-medium text-navy-700 hover:underline"
+        >
+          pricing page
+        </Link>
+        .
+      </p>
+    ),
+  },
+  {
     question: "How do I report a fake job or a scam?",
     answer: (
       <p>

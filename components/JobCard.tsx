@@ -19,6 +19,9 @@ export type JobCardData = {
   salaryMin?: number; // PKR per month
   salaryMax?: number; // PKR per month
   postedLabel: string; // e.g. "2 days ago"
+  /** Employer's plan gives Featured placement — small badge only;
+   *  the rest of the locked card design is unchanged. */
+  featured?: boolean;
 };
 
 const badgeColors = [
@@ -73,6 +76,11 @@ export default function JobCard({ job }: { job: JobCardData }) {
         </span>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2">
+        {job.featured ? (
+          <span className="rounded-md bg-amber-500 px-2.5 py-1 text-xs font-semibold text-white">
+            Featured
+          </span>
+        ) : null}
         {job.arrangement ? (
           <span className="rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white">
             {job.arrangement}

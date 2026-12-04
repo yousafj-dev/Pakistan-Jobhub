@@ -8,6 +8,7 @@ import { categories } from "@/lib/categories";
 import { cities, provinces } from "@/lib/locations";
 import { educationLevels } from "@/lib/jobs";
 import { optionsWithCurrent, type EmployerRow } from "@/lib/employer";
+import { isActiveJobStatus, planOf } from "@/lib/plans";
 import EmployerGate from "@/components/employer/EmployerGate";
 import JobStatusPill from "@/components/JobStatusPill";
 
@@ -53,6 +54,38 @@ function CreateCompanyFirst() {
   );
 }
 
+function PlanLimitReached({
+  employer,
+  used,
+}: {
+  employer: EmployerRow;
+  used: number;
+}) {
+  const plan = planOf(employer);
+  return (
+    <div className="empty-state mt-8">
+      <p className="font-medium text-slate-600">
+        Your {plan.name} plan's job limit is reached
+      </p>
+      <p className="mx-auto mt-2 max-w-md text-sm">
+        You already have {used} of {plan.jobLimit} active{" "}
+        {plan.jobLimit === 1 ? "job" : "jobs"} (drafts, jobs in review,
+        live and paused jobs all count). Close one of your existing
+        jobs, or upgrade your plan to post another. Editing your
+        existing jobs is not affected.
+      </p>
+      <div className="mt-5 flex flex-wrap justify-center gap-3">
+        <Link href="/employer/upgrade" className="btn-accent">
+          Upgrade plan
+        </Link>
+        <Link href="/employer/jobs" className="btn-primary">
+          Manage my jobs
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 function JobFormInner({
   employer,
   jobId,
@@ -62,6 +95,37 @@ function JobFormInner({
 }) {
   const router = useRouter();
   const isEdit = Boolean(jobId);
+
+  // Phase 7 plan limit — create mode only. Editing an existing job
+  // never counts as a new slot, so it is never blocked.
+  const [limitState, setLimitState] = useState<
+    | { kind: "checking" }
+    | { kind: "ok" }
+    | { kind: "reached"; used: number }
+  >(isEdit ? { kind: "ok" } : { kind: "checking" });
+
+  useEffect(() => {
+    if (isEdit) return;
+    let active = true;
+    (async () => {
+      const { data } = await getSupabase()
+        .from("jobs")
+        .select("status")
+        .eq("employer_id", employer.id);
+      if (!active) return;
+      const used = ((data ?? []) as { status: string }[]).filter((j) =>
+        isActiveJobStatus(j.status),
+      ).length;
+      setLimitState(
+        used >= planOf(employer).jobLimit
+          ? { kind: "reached", used }
+          : { kind: "ok" },
+      );
+    })();
+    return () => {
+      active = false;
+    };
+  }, [isEdit, employer]);
 
   const [loadingJob, setLoadingJob] = useState(isEdit);
   const [jobMissing, setJobMissing] = useState(false);
@@ -148,6 +212,24 @@ function JobFormInner({
     }
 
     setSaving(true);
+
+    // Re-check the plan limit at save time for new jobs, so two
+    // tabs open at once cannot slip past it.
+    if (!jobId) {
+      const { data: statusRows } = await getSupabase()
+        .from("jobs")
+        .select("status")
+        .eq("employer_id", employer.id);
+      const used = ((statusRows ?? []) as { status: string }[]).filter(
+        (j) => isActiveJobStatus(j.status),
+      ).length;
+      if (used >= planOf(employer).jobLimit) {
+        setLimitState({ kind: "reached", used });
+        setSaving(false);
+        return;
+      }
+    }
+
     const payload = {
       employer_id: employer.id,
       category_slug: categorySlug,
@@ -182,6 +264,18 @@ function JobFormInner({
 
     router.push("/employer/jobs");
     router.refresh();
+  }
+
+  if (!isEdit && limitState.kind === "checking") {
+    return (
+      <div className="job-card mt-8">
+        <p className="text-slate-600">Checking your plan…</p>
+      </div>
+    );
+  }
+
+  if (!isEdit && limitState.kind === "reached") {
+    return <PlanLimitReached employer={employer} used={limitState.used} />;
   }
 
   if (loadingJob) {
