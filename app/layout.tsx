@@ -110,7 +110,7 @@ export default function RootLayout({
                     </Link>
                   </li>
                   <li>
-                    <Link href="/contact" className="transition hover:text-white">
+                    <Link href="/contact?subject=report" className="transition hover:text-white">
                       Report a job or scam
                     </Link>
                   </li>

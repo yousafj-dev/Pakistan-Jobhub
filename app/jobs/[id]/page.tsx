@@ -228,7 +228,7 @@ export default async function JobDetailsPage({ params }: { params: Params }) {
 
         <p className="text-sm text-slate-500">
           Something wrong with this listing?{" "}
-          <Link href="/contact" className="font-medium text-navy-700 hover:underline">
+          <Link href="/contact?subject=report" className="font-medium text-navy-700 hover:underline">
             Report this job
           </Link>{" "}
           and an admin will review it.

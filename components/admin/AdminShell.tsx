@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { getSupabase } from "@/lib/supabase";
 import AdminGate, { type AdminContext } from "@/components/admin/AdminGate";
 
 /**
@@ -22,6 +24,7 @@ export type AdminSection =
   | "payments"
   | "applications"
   | "reports"
+  | "messages"
   | "users"
   | "categories";
 
@@ -103,6 +106,17 @@ const NAV_ITEMS: {
     ),
   },
   {
+    key: "messages",
+    label: "Messages",
+    href: "/admin/messages",
+    icon: (
+      <>
+        <rect x="2" y="4" width="20" height="16" rx="2" />
+        <path d="m22 7-10 6L2 7" />
+      </>
+    ),
+  },
+  {
     key: "users",
     label: "Users",
     href: "/admin/users",
@@ -129,6 +143,37 @@ const NAV_ITEMS: {
     ),
   },
 ];
+
+/**
+ * Unread contact-message count for the Messages nav entry. Runs
+ * inside the admin gate, so the session is present and RLS (admin
+ * read) applies. Renders nothing when there are no new messages
+ * or the Phase 8 table has not been created yet.
+ */
+function NewMessagesBadge() {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { count: total } = await getSupabase()
+        .from("contact_messages")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "new");
+      if (!cancelled && total) setCount(total);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!count) return null;
+  return (
+    <span className="ml-auto inline-flex min-w-6 items-center justify-center rounded-full bg-rose-500 px-1.5 py-0.5 text-xs font-bold text-white">
+      {count}
+    </span>
+  );
+}
 
 function NavIcon({ children }: { children: React.ReactNode }) {
   return (
@@ -200,6 +245,7 @@ export default function AdminShell({
                         >
                           <NavIcon>{item.icon}</NavIcon>
                           {item.label}
+                          {item.key === "messages" ? <NewMessagesBadge /> : null}
                         </Link>
                       );
                     })}
