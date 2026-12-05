@@ -442,3 +442,39 @@ create policy "payments admin update" on public.payments
 
 grant select, insert on public.payments to authenticated;
 grant update on public.payments to authenticated;
+
+-- ============================================================
+-- Phase 8 additions (Contact form inbox) — also in
+-- docs/supabase-phase8-contact.sql. The public contact form
+-- inserts into public.contact_messages WITHOUT a login; RLS
+-- keeps the inbox admin-only for reads and updates. Admins
+-- manage messages in /admin/messages.
+-- ============================================================
+
+create table if not exists public.contact_messages (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null,
+  email      text not null,
+  subject    text not null default 'General',
+  message    text not null,
+  status     text not null default 'new'
+             check (status in ('new', 'read', 'replied')),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists contact_messages_created_idx
+  on public.contact_messages (created_at desc);
+create index if not exists contact_messages_status_idx
+  on public.contact_messages (status, created_at desc);
+
+alter table public.contact_messages enable row level security;
+
+create policy "contact insert anyone" on public.contact_messages
+  for insert to anon, authenticated with check (true);
+create policy "contact admin read" on public.contact_messages
+  for select using (public.is_admin());
+create policy "contact admin update" on public.contact_messages
+  for update using (public.is_admin()) with check (public.is_admin());
+
+grant insert on public.contact_messages to anon, authenticated;
+grant select, update on public.contact_messages to authenticated;
