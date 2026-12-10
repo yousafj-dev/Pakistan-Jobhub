@@ -26,9 +26,12 @@ type GateState =
  * The session lives in the browser, so gating is client-side (the
  * pattern the profile and applications pages already use): signed-out
  * visitors are redirected to /login, and a signed-in account whose
- * profiles.role is not "employer" sees a plain note instead of the
- * tools. Row Level Security remains the real enforcement — this gate
- * only decides what to render. Children receive the user and their
+ * profiles.role is not "employer" or "admin" sees a plain note instead
+ * of the tools. Admins can post jobs too (10 Dec 2026) — they create
+ * a company the same way, and the database rules already allow an
+ * owner to insert their own company and jobs regardless of role.
+ * Row Level Security remains the real enforcement — this gate only
+ * decides what to render. Children receive the user and their
  * company row (null until they create one) as a render prop.
  */
 export default function EmployerGate({
@@ -67,7 +70,7 @@ export default function EmployerGate({
         .eq("id", user.id)
         .maybeSingle();
       if (!active) return;
-      if (profile?.role !== "employer") {
+      if (profile?.role !== "employer" && profile?.role !== "admin") {
         setState({ kind: "wrongRole" });
         return;
       }
