@@ -7,7 +7,7 @@
  * is a one-file change.
  */
 export const site = {
-  name: "Pakistan JobHub",
+  name: "Pakistan Job Updates",
   tagline: "Find Your Future. Get Hired.",
   description:
     "A job portal for Pakistan: job seekers find verified vacancies, employers post jobs, and every listing is approved by an admin before it goes public.",
