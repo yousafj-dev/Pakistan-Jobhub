@@ -223,6 +223,21 @@ export default async function JobDetailsPage({ params }: { params: Params }) {
         </Section>
 
         <Section title="How to Apply">
+          {job.contactInfo ? (
+            <div className="mb-4">
+              <p className="font-semibold text-navy-900">
+                Contact the employer directly:
+              </p>
+              {job.contactInfo
+                .split("\n")
+                .filter(Boolean)
+                .map((line, i) => (
+                  <p key={i} className="mt-1">
+                    {line}
+                  </p>
+                ))}
+            </div>
+          ) : null}
           <ApplyPanel jobId={job.id} />
         </Section>
 

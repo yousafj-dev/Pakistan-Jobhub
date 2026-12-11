@@ -25,6 +25,7 @@ interface JobRow {
   description: string;
   responsibilities: string | null;
   requirements: string | null;
+  contact_info: string | null;
   city: string;
   province: string | null;
   job_type: string;
@@ -136,6 +137,7 @@ function JobFormInner({
   const [description, setDescription] = useState("");
   const [responsibilities, setResponsibilities] = useState("");
   const [requirements, setRequirements] = useState("");
+  const [contactInfo, setContactInfo] = useState("");
   const [city, setCity] = useState("");
   const [province, setProvince] = useState("");
   const [jobType, setJobType] = useState("Full-time");
@@ -158,7 +160,7 @@ function JobFormInner({
       const { data } = await getSupabase()
         .from("jobs")
         .select(
-          "id, employer_id, category_slug, title, description, responsibilities, requirements, city, province, job_type, arrangement, experience, education, salary_min, salary_max, status, deadline",
+          "id, employer_id, category_slug, title, description, responsibilities, requirements, contact_info, city, province, job_type, arrangement, experience, education, salary_min, salary_max, status, deadline",
         )
         .eq("id", jobId)
         .eq("employer_id", employer.id)
@@ -176,6 +178,7 @@ function JobFormInner({
       setDescription(job.description);
       setResponsibilities(job.responsibilities ?? "");
       setRequirements(job.requirements ?? "");
+      setContactInfo(job.contact_info ?? "");
       setCity(job.city);
       setProvince(job.province ?? "");
       setJobType(job.job_type);
@@ -237,6 +240,7 @@ function JobFormInner({
       description: description.trim(),
       responsibilities: responsibilities.trim() || null,
       requirements: requirements.trim() || null,
+      contact_info: contactInfo.trim() || null,
       city,
       province: province || null,
       job_type: jobType,
@@ -563,6 +567,24 @@ function JobFormInner({
         <p className="mt-1.5 text-sm text-slate-500">
           One item per line — they are shown as a bullet list on the job
           page.
+        </p>
+      </div>
+
+      <div>
+        <label htmlFor="jobContactInfo" className="text-sm font-semibold text-navy-900">
+          Contact for applicants
+        </label>
+        <textarea
+          id="jobContactInfo"
+          rows={2}
+          placeholder={"e.g. Email your CV to hr@company.com or WhatsApp 0300-1234567"}
+          className="input-field mt-2"
+          value={contactInfo}
+          onChange={(e) => setContactInfo(e.target.value)}
+        />
+        <p className="mt-1.5 text-sm text-slate-500">
+          Shown on the job page so candidates can reach the employer
+          directly. Leave empty if applying through this site is enough.
         </p>
       </div>
 

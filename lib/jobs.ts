@@ -37,6 +37,8 @@ export interface Job {
   description: string;
   responsibilities: string[];
   requirements: string[];
+  /** Email / phone / WhatsApp where candidates can reach the employer directly. */
+  contactInfo: string | null;
   benefits?: string;
   /** ISO date (YYYY-MM-DD) — applications close on this date. */
   deadline: string;
@@ -179,6 +181,7 @@ interface JobRow {
   description: string;
   responsibilities: string | null;
   requirements: string | null;
+  contact_info: string | null;
   city: string;
   province: string | null;
   category_slug: string;
@@ -200,9 +203,9 @@ interface JobRow {
 }
 
 const JOB_COLUMNS =
-  "id, title, description, responsibilities, requirements, city, province, " +
-  "category_slug, job_type, arrangement, experience, education, salary_min, " +
-  "salary_max, is_featured, deadline, created_at, " +
+  "id, title, description, responsibilities, requirements, contact_info, " +
+  "city, province, category_slug, job_type, arrangement, experience, " +
+  "education, salary_min, salary_max, is_featured, deadline, created_at, " +
   "employers(company_name, slug)";
 
 /**
@@ -212,9 +215,9 @@ const JOB_COLUMNS =
  * when the database does not have the column yet.
  */
 const JOB_COLUMNS_WITH_PLAN =
-  "id, title, description, responsibilities, requirements, city, province, " +
-  "category_slug, job_type, arrangement, experience, education, salary_min, " +
-  "salary_max, is_featured, deadline, created_at, " +
+  "id, title, description, responsibilities, requirements, contact_info, " +
+  "city, province, category_slug, job_type, arrangement, experience, " +
+  "education, salary_min, salary_max, is_featured, deadline, created_at, " +
   "employers(company_name, slug, plan, plan_expires_at)";
 
 /** The DB stores responsibilities/requirements as one text block;
@@ -245,6 +248,7 @@ function toJob(row: JobRow): Job {
     description: row.description,
     responsibilities: splitLines(row.responsibilities),
     requirements: splitLines(row.requirements),
+    contactInfo: row.contact_info ?? null,
     deadline: row.deadline ?? "",
     postedAt: row.created_at.slice(0, 10),
     // Featured placement comes from the employer's EFFECTIVE plan
