@@ -26,6 +26,7 @@ interface JobRow {
   responsibilities: string | null;
   requirements: string | null;
   contact_info: string | null;
+  poster_url: string | null;
   city: string;
   province: string | null;
   job_type: string;
@@ -138,6 +139,9 @@ function JobFormInner({
   const [responsibilities, setResponsibilities] = useState("");
   const [requirements, setRequirements] = useState("");
   const [contactInfo, setContactInfo] = useState("");
+  const [posterUrl, setPosterUrl] = useState("");
+  const [posterFile, setPosterFile] = useState<File | null>(null);
+  const [posterPreview, setPosterPreview] = useState<string | null>(null);
   const [city, setCity] = useState("");
   const [province, setProvince] = useState("");
   const [jobType, setJobType] = useState("Full-time");
@@ -160,7 +164,7 @@ function JobFormInner({
       const { data } = await getSupabase()
         .from("jobs")
         .select(
-          "id, employer_id, category_slug, title, description, responsibilities, requirements, contact_info, city, province, job_type, arrangement, experience, education, salary_min, salary_max, status, deadline",
+          "id, employer_id, category_slug, title, description, responsibilities, requirements, contact_info, poster_url, city, province, job_type, arrangement, experience, education, salary_min, salary_max, status, deadline",
         )
         .eq("id", jobId)
         .eq("employer_id", employer.id)
@@ -179,6 +183,7 @@ function JobFormInner({
       setResponsibilities(job.responsibilities ?? "");
       setRequirements(job.requirements ?? "");
       setContactInfo(job.contact_info ?? "");
+      setPosterUrl(job.poster_url ?? "");
       setCity(job.city);
       setProvince(job.province ?? "");
       setJobType(job.job_type);
@@ -233,6 +238,32 @@ function JobFormInner({
       }
     }
 
+    // A chosen poster photo uploads first; its public link is saved with the job.
+    let finalPosterUrl = posterUrl.trim() || null;
+    if (posterFile) {
+      if (posterFile.size > 5 * 1024 * 1024) {
+        setError("Poster photo must be under 5 MB.");
+        setSaving(false);
+        return;
+      }
+      const ext = (posterFile.name.split(".").pop() || "png").toLowerCase();
+      const path = `${employer.id}/${Date.now()}.${ext}`;
+      const { error: uploadError } = await getSupabase().storage
+        .from("job-posters")
+        .upload(path, posterFile, {
+          contentType: posterFile.type || undefined,
+        });
+      if (uploadError) {
+        setError(`Could not upload the poster photo: ${uploadError.message}`);
+        setSaving(false);
+        return;
+      }
+      finalPosterUrl = getSupabase().storage
+        .from("job-posters")
+        .getPublicUrl(path).data.publicUrl;
+      setPosterUrl(finalPosterUrl);
+    }
+
     const payload = {
       employer_id: employer.id,
       category_slug: categorySlug,
@@ -241,6 +272,7 @@ function JobFormInner({
       responsibilities: responsibilities.trim() || null,
       requirements: requirements.trim() || null,
       contact_info: contactInfo.trim() || null,
+      poster_url: finalPosterUrl,
       city,
       province: province || null,
       job_type: jobType,
@@ -532,6 +564,33 @@ function JobFormInner({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />
+      </div>
+
+      <div>
+        <label className="text-sm font-semibold text-navy-900">
+          Poster photo (ishtehar)
+        </label>
+        {posterPreview || posterUrl.trim() ? (
+          <img
+            src={posterPreview ?? posterUrl.trim()}
+            alt="Job poster preview"
+            className="mt-2 w-full max-w-md rounded-xl object-cover ring-1 ring-navy-200"
+          />
+        ) : null}
+        <input
+          type="file"
+          accept="image/*"
+          className="input-field mt-2"
+          onChange={(e) => {
+            const file = e.target.files?.[0] ?? null;
+            setPosterFile(file);
+            setPosterPreview(file ? URL.createObjectURL(file) : null);
+          }}
+        />
+        <p className="mt-1.5 text-sm text-slate-500">
+          Choose the hiring poster photo from your phone — it shows at the
+          top of the job, full size. It uploads when you save the job.
+        </p>
       </div>
 
       <div>

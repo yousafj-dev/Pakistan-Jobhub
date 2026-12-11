@@ -122,6 +122,13 @@ export default async function JobDetailsPage({ params }: { params: Params }) {
 
       {/* Header — JobCard-style summary */}
       <header className="mt-4 rounded-2xl bg-white p-6 shadow ring-1 ring-navy-200">
+        {job.posterUrl ? (
+          <img
+            src={job.posterUrl}
+            alt={`${job.title} poster`}
+            className="mb-5 w-full rounded-xl object-cover"
+          />
+        ) : null}
         <div className="flex flex-wrap items-start gap-4">
           {job.logoUrl ? (
             <img

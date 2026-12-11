@@ -41,6 +41,8 @@ export interface Job {
   requirements: string[];
   /** Email / phone / WhatsApp where candidates can reach the employer directly. */
   contactInfo: string | null;
+  /** Full hiring poster image URL, shown at the top of the job. */
+  posterUrl: string | null;
   benefits?: string;
   /** ISO date (YYYY-MM-DD) — applications close on this date. */
   deadline: string;
@@ -184,6 +186,7 @@ interface JobRow {
   responsibilities: string | null;
   requirements: string | null;
   contact_info: string | null;
+  poster_url: string | null;
   city: string;
   province: string | null;
   category_slug: string;
@@ -207,9 +210,9 @@ interface JobRow {
 
 const JOB_COLUMNS =
   "id, title, description, responsibilities, requirements, contact_info, " +
-  "city, province, category_slug, job_type, arrangement, experience, " +
-  "education, salary_min, salary_max, is_featured, deadline, created_at, " +
-  "employers(company_name, slug, logo_url)";
+  "poster_url, city, province, category_slug, job_type, arrangement, " +
+  "experience, education, salary_min, salary_max, is_featured, deadline, " +
+  "created_at, employers(company_name, slug, logo_url)";
 
 /**
  * Same columns plus the employer's plan fields, used to work out
@@ -219,9 +222,9 @@ const JOB_COLUMNS =
  */
 const JOB_COLUMNS_WITH_PLAN =
   "id, title, description, responsibilities, requirements, contact_info, " +
-  "city, province, category_slug, job_type, arrangement, experience, " +
-  "education, salary_min, salary_max, is_featured, deadline, created_at, " +
-  "employers(company_name, slug, logo_url, plan, plan_expires_at)";
+  "poster_url, city, province, category_slug, job_type, arrangement, " +
+  "experience, education, salary_min, salary_max, is_featured, deadline, " +
+  "created_at, employers(company_name, slug, logo_url, plan, plan_expires_at)";
 
 /** The DB stores responsibilities/requirements as one text block;
  *  the site renders them as bullet lists, one item per line. */
@@ -253,6 +256,7 @@ function toJob(row: JobRow): Job {
     responsibilities: splitLines(row.responsibilities),
     requirements: splitLines(row.requirements),
     contactInfo: row.contact_info ?? null,
+    posterUrl: row.poster_url ?? null,
     deadline: row.deadline ?? "",
     postedAt: row.created_at.slice(0, 10),
     // Featured placement comes from the employer's EFFECTIVE plan
