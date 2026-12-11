@@ -75,9 +75,12 @@ export default function AuthNav() {
     router.refresh();
   }
 
+  // Signed in: go straight to the job form (the EmployerGate there
+  // allows employer + admin; a job seeker sees its plain note).
+  // Signed out: register first, as before.
   const postAJob = (
     <Link
-      href="/register"
+      href={user ? "/employer/jobs/new" : "/register"}
       className="rounded-lg bg-accent-600 px-4 py-2 font-semibold text-white shadow-sm transition hover:bg-accent-700"
     >
       Post a Job

@@ -414,7 +414,7 @@ export default function HeaderMenu() {
                     </Link>
                   )}
                   <Link
-                    href="/register"
+                    href={user ? "/employer/jobs/new" : "/register"}
                     onClick={close}
                     className="block rounded-lg bg-accent-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition hover:bg-accent-700"
                   >
