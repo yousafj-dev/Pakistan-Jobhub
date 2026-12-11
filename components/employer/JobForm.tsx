@@ -9,6 +9,7 @@ import { cities, provinces } from "@/lib/locations";
 import { educationLevels } from "@/lib/jobs";
 import { optionsWithCurrent, type EmployerRow } from "@/lib/employer";
 import { isActiveJobStatus, planOf } from "@/lib/plans";
+import { isAdminProfile } from "@/lib/admin";
 import EmployerGate from "@/components/employer/EmployerGate";
 import JobStatusPill from "@/components/JobStatusPill";
 
@@ -99,17 +100,30 @@ function JobFormInner({
   const isEdit = Boolean(jobId);
 
   // Phase 7 plan limit — create mode only. Editing an existing job
-  // never counts as a new slot, so it is never blocked.
+  // never counts as a new slot, so it is never blocked. Admins post
+  // as many jobs as they want — the plan limit never applies to them.
   const [limitState, setLimitState] = useState<
     | { kind: "checking" }
     | { kind: "ok" }
     | { kind: "reached"; used: number }
   >(isEdit ? { kind: "ok" } : { kind: "checking" });
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     if (isEdit) return;
     let active = true;
     (async () => {
+      const { data: profile } = await getSupabase()
+        .from("profiles")
+        .select("role, is_admin")
+        .eq("id", employer.owner_id)
+        .maybeSingle();
+      if (!active) return;
+      if (isAdminProfile(profile)) {
+        setIsAdmin(true);
+        setLimitState({ kind: "ok" });
+        return;
+      }
       const { data } = await getSupabase()
         .from("jobs")
         .select("status")
@@ -222,8 +236,8 @@ function JobFormInner({
     setSaving(true);
 
     // Re-check the plan limit at save time for new jobs, so two
-    // tabs open at once cannot slip past it.
-    if (!jobId) {
+    // tabs open at once cannot slip past it. Admins are never limited.
+    if (!jobId && !isAdmin) {
       const { data: statusRows } = await getSupabase()
         .from("jobs")
         .select("status")
