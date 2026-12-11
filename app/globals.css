@@ -144,7 +144,32 @@
   color: #cbd5e1;
 }
 .dark .text-slate-500 {
-  color: #94a3b8;
+  color: #cbd5e1;
+}
+/* Coloured text used on light tints — brighten so it reads on dark. */
+.dark .text-violet-500,
+.dark .text-violet-700,
+.dark .text-violet-800,
+.dark .text-violet-900 {
+  color: #c4b5fd;
+}
+.dark .text-sky-700,
+.dark .text-sky-800 {
+  color: #7dd3fc;
+}
+.dark .text-emerald-600,
+.dark .text-emerald-900 {
+  color: #6ee7b7;
+}
+.dark .text-rose-600,
+.dark .text-rose-800 {
+  color: #fda4af;
+}
+.dark .text-amber-700 {
+  color: #fcd34d;
+}
+.dark .text-accent-700 {
+  color: #6ce9a6;
 }
 
 /* Borders and rings */
@@ -158,7 +183,8 @@
   border-color: #334155;
 }
 .dark .ring-navy-100,
-.dark .ring-navy-200 {
+.dark .ring-navy-200,
+.dark .ring-violet-100 {
   --tw-ring-color: #334155;
 }
 .dark .placeholder-slate-400::placeholder {
@@ -174,6 +200,21 @@
 }
 .dark .bg-rose-50 {
   background-color: #4c0519;
+}
+/* Every other light tint used on the site — without these, dark mode
+   left light boxes with light text on them (unreadable). */
+.dark .bg-violet-50,
+.dark .bg-violet-100,
+.dark .bg-amber-100,
+.dark .bg-emerald-100,
+.dark .bg-rose-100,
+.dark .bg-sky-100,
+.dark .bg-accent-50,
+.dark .bg-slate-200 {
+  background-color: #1e293b;
+}
+.dark .hover\:bg-violet-100:hover {
+  background-color: #243449;
 }
 .dark .text-emerald-700,
 .dark .text-emerald-800 {
