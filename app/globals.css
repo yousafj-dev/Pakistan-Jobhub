@@ -38,7 +38,7 @@
      White panel with a visible border and shadow so it separates
      clearly from the tinted page background. */
   .job-card {
-    @apply rounded-xl border border-slate-300 bg-white p-5 shadow transition hover:border-navy-300 hover:shadow-md;
+    @apply rounded-xl border border-slate-300 bg-white p-5 shadow transition hover:border-navy-300 hover:shadow-md dark:border-slate-700 dark:bg-slate-800 dark:hover:border-navy-400;
   }
 
   .btn-primary {
@@ -50,15 +50,15 @@
   }
 
   .input-field {
-    @apply w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-slate-800 placeholder-slate-400 focus:border-navy-500 focus:outline-none focus:ring-2 focus:ring-navy-100;
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-slate-800 placeholder-slate-400 focus:border-navy-500 focus:outline-none focus:ring-2 focus:ring-navy-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-navy-400 dark:focus:ring-slate-700;
   }
 
   .section-title {
-    @apply text-2xl font-extrabold text-navy-900;
+    @apply text-2xl font-extrabold text-navy-900 dark:text-slate-100;
   }
 
   .empty-state {
-    @apply rounded-xl border border-dashed border-slate-400 bg-white px-6 py-10 text-center text-slate-600 shadow-sm;
+    @apply rounded-xl border border-dashed border-slate-400 bg-white px-6 py-10 text-center text-slate-600 shadow-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300;
   }
 }
 
@@ -90,4 +90,104 @@
   .animate-slide-in-left {
     animation: slide-in-left 0.25s ease-out;
   }
+}
+
+/* Dark theme. The ThemeToggle adds `dark` to <html>; "Auto" (the
+   default) follows the phone/computer's own light/dark setting.
+   Most pages are built from light utilities, so the main surfaces
+   and text colours are flipped here instead of editing every file.
+   Photos, posters and the navy footer keep their own colours. */
+.dark {
+  color-scheme: dark;
+}
+
+.dark body {
+  background-color: #0f172a;
+  color: #e2e8f0;
+}
+
+/* Main surfaces */
+.dark .bg-white,
+.dark .bg-white\/95 {
+  background-color: #1e293b;
+}
+.dark .bg-slate-50,
+.dark .bg-slate-100 {
+  background-color: #1e293b;
+}
+.dark .bg-navy-50 {
+  background-color: #1e293b;
+}
+.dark .bg-navy-100 {
+  background-color: #243449;
+}
+
+/* Main text colours */
+.dark .text-navy-900,
+.dark .text-navy-950 {
+  color: #f1f5f9;
+}
+.dark .text-navy-800 {
+  color: #dbeafe;
+}
+.dark .text-navy-700 {
+  color: #bfdbfe;
+}
+.dark .text-navy-500 {
+  color: #93c5fd;
+}
+.dark .text-slate-800,
+.dark .text-slate-700 {
+  color: #e2e8f0;
+}
+.dark .text-slate-600 {
+  color: #cbd5e1;
+}
+.dark .text-slate-500 {
+  color: #94a3b8;
+}
+
+/* Borders and rings */
+.dark .border-slate-200,
+.dark .border-slate-300,
+.dark .border-slate-400 {
+  border-color: #334155;
+}
+.dark .border-navy-200,
+.dark .border-navy-300 {
+  border-color: #334155;
+}
+.dark .ring-navy-100,
+.dark .ring-navy-200 {
+  --tw-ring-color: #334155;
+}
+.dark .placeholder-slate-400::placeholder {
+  color: #64748b;
+}
+
+/* Status tint boxes (deadline, notices, success/error) */
+.dark .bg-emerald-50 {
+  background-color: #052e16;
+}
+.dark .bg-amber-50 {
+  background-color: #451a03;
+}
+.dark .bg-rose-50 {
+  background-color: #4c0519;
+}
+.dark .text-emerald-700,
+.dark .text-emerald-800 {
+  color: #6ee7b7;
+}
+.dark .text-amber-800,
+.dark .text-amber-900 {
+  color: #fcd34d;
+}
+.dark .text-rose-700 {
+  color: #fda4af;
+}
+.dark .ring-emerald-200,
+.dark .ring-amber-200,
+.dark .ring-rose-200 {
+  --tw-ring-color: #334155;
 }

@@ -1,6 +1,9 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  // Class-based dark mode: the ThemeToggle adds/removes `dark` on <html>.
+  // Default is "auto" — follows the device's light/dark setting.
+  darkMode: "class",
   content: [
     "./app/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",
