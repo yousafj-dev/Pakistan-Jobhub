@@ -20,6 +20,8 @@ export interface Job {
   title: string;
   company: string;
   companySlug: string;
+  /** Company logo image URL, when the employer set one. */
+  logoUrl: string | null;
   city: string;
   province: string;
   categorySlug: string;
@@ -197,6 +199,7 @@ interface JobRow {
   employers: {
     company_name: string;
     slug: string;
+    logo_url: string | null;
     plan?: string | null;
     plan_expires_at?: string | null;
   } | null;
@@ -206,7 +209,7 @@ const JOB_COLUMNS =
   "id, title, description, responsibilities, requirements, contact_info, " +
   "city, province, category_slug, job_type, arrangement, experience, " +
   "education, salary_min, salary_max, is_featured, deadline, created_at, " +
-  "employers(company_name, slug)";
+  "employers(company_name, slug, logo_url)";
 
 /**
  * Same columns plus the employer's plan fields, used to work out
@@ -218,7 +221,7 @@ const JOB_COLUMNS_WITH_PLAN =
   "id, title, description, responsibilities, requirements, contact_info, " +
   "city, province, category_slug, job_type, arrangement, experience, " +
   "education, salary_min, salary_max, is_featured, deadline, created_at, " +
-  "employers(company_name, slug, plan, plan_expires_at)";
+  "employers(company_name, slug, logo_url, plan, plan_expires_at)";
 
 /** The DB stores responsibilities/requirements as one text block;
  *  the site renders them as bullet lists, one item per line. */
@@ -236,6 +239,7 @@ function toJob(row: JobRow): Job {
     title: row.title,
     company: row.employers?.company_name ?? "",
     companySlug: row.employers?.slug ?? "",
+    logoUrl: row.employers?.logo_url ?? null,
     city: row.city,
     province: row.province ?? "",
     categorySlug: row.category_slug,

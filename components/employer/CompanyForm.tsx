@@ -30,6 +30,7 @@ function CompanyFormInner({
   const [province, setProvince] = useState(employer?.province ?? "");
   const [industry, setIndustry] = useState(employer?.industry ?? "");
   const [about, setAbout] = useState(employer?.about ?? "");
+  const [logoUrl, setLogoUrl] = useState(employer?.logo_url ?? "");
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -80,6 +81,7 @@ function CompanyFormInner({
       province: province || null,
       industry: industry.trim() || null,
       about: about.trim() || null,
+      logo_url: logoUrl.trim() || null,
     };
 
     // employers has no unique constraint on owner_id, so this is a
@@ -222,6 +224,25 @@ function CompanyFormInner({
           value={about}
           onChange={(e) => setAbout(e.target.value)}
         />
+      </div>
+
+      <div>
+        <label htmlFor="logoUrl" className="text-sm font-semibold text-navy-900">
+          Company logo (image link)
+        </label>
+        <input
+          id="logoUrl"
+          type="text"
+          inputMode="url"
+          placeholder="e.g. https://example.com/logo.png"
+          className="input-field mt-2"
+          value={logoUrl}
+          onChange={(e) => setLogoUrl(e.target.value)}
+        />
+        <p className="mt-1.5 text-sm text-slate-500">
+          Your logo appears at the top of every job you post. Leave empty to
+          show your company initial instead.
+        </p>
       </div>
 
       {employer && !employer.is_verified ? (

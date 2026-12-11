@@ -123,12 +123,20 @@ export default async function JobDetailsPage({ params }: { params: Params }) {
       {/* Header — JobCard-style summary */}
       <header className="mt-4 rounded-2xl bg-white p-6 shadow ring-1 ring-navy-200">
         <div className="flex flex-wrap items-start gap-4">
-          <span
-            aria-hidden
-            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-navy-700 text-2xl font-bold text-white"
-          >
-            {initial}
-          </span>
+          {job.logoUrl ? (
+            <img
+              src={job.logoUrl}
+              alt={`${job.company} logo`}
+              className="h-14 w-14 shrink-0 rounded-full object-cover ring-1 ring-navy-200"
+            />
+          ) : (
+            <span
+              aria-hidden
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-navy-700 text-2xl font-bold text-white"
+            >
+              {initial}
+            </span>
+          )}
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-extrabold text-navy-950">{job.title}</h1>
             <p className="mt-1 text-slate-600">
