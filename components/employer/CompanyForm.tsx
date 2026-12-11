@@ -250,15 +250,14 @@ function CompanyFormInner({
             : "Create company profile"}
       </button>
 
-      {/* Once the company exists, post a job straight from this page. */}
-      {employer ? (
-        <Link
-          href="/employer/jobs/new"
-          className="btn-accent mt-3 block w-full text-center"
-        >
-          Post a Job
-        </Link>
-      ) : null}
+      {/* Post a job straight from this page. If the company is not created
+          yet, the job page sends the employer back here to create it first. */}
+      <Link
+        href="/employer/jobs/new"
+        className="btn-accent mt-3 block w-full text-center"
+      >
+        Post a Job
+      </Link>
     </form>
   );
 }
