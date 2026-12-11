@@ -171,16 +171,18 @@ export default async function JobDetailsPage({ params }: { params: Params }) {
             <SaveJobButton jobId={job.id} variant="details" />
           </div>
         </div>
-      </header>
 
-      <div className="mt-6 grid gap-6">
-        <Section title="Job Description">
+        {/* The post itself — shown first, all details below. */}
+        <div className="mt-5 border-t border-navy-100 pt-5 text-[15px] leading-relaxed text-slate-700">
           {job.description.split("\n").filter(Boolean).map((para, i) => (
             <p key={i} className={i > 0 ? "mt-3" : undefined}>
               {para}
             </p>
           ))}
-        </Section>
+        </div>
+      </header>
+
+      <div className="mt-6 grid gap-6">
 
         {job.responsibilities.length ? (
           <Section title="Responsibilities">
