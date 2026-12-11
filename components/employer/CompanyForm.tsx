@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
 import { cities, provinces } from "@/lib/locations";
@@ -248,6 +249,16 @@ function CompanyFormInner({
             ? "Save company profile"
             : "Create company profile"}
       </button>
+
+      {/* Once the company exists, post a job straight from this page. */}
+      {employer ? (
+        <Link
+          href="/employer/jobs/new"
+          className="btn-accent mt-3 block w-full text-center"
+        >
+          Post a Job
+        </Link>
+      ) : null}
     </form>
   );
 }
