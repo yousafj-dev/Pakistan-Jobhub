@@ -115,6 +115,7 @@ export function toJobCardData(job: Job): JobCardData {
     salaryMax: job.salaryMax,
     postedLabel: postedLabelFor(job.postedAt),
     featured: job.featured,
+    categorySlug: job.categorySlug,
   };
 }
 

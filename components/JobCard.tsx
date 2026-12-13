@@ -22,6 +22,9 @@ export type JobCardData = {
   /** Employer's plan gives Featured placement — small badge only;
    *  the rest of the locked card design is unchanged. */
   featured?: boolean;
+  /** Category slug — not rendered on the card; used by the homepage
+   *  category filter to show only jobs in the chosen category. */
+  categorySlug?: string;
 };
 
 const badgeColors = [

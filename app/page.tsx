@@ -4,13 +4,21 @@ import { categories } from "@/lib/categories";
 import { cities, provinces } from "@/lib/locations";
 import { heroImage } from "@/lib/hero";
 import { getJobs, toJobCardData } from "@/lib/jobs";
-import CategoryCard from "@/components/CategoryCard";
+import { getCompanies } from "@/lib/companies";
+import CompanyCard from "@/components/CompanyCard";
+import HomeJobFilter from "@/components/HomeJobFilter";
 import JobCard from "@/components/JobCard";
 
 /**
  * The six homepage categories, in the approved mockup's order
  * (Idea B2: IT, Teaching, Banking, Medical, Engineering, Government).
  */
+/* Rebuild this page at most once a minute, so newly approved jobs
+   appear on the homepage without waiting for a redeploy. Without
+   this, the homepage stayed frozen at "No jobs listed yet" even
+   after jobs went live on /jobs. */
+export const revalidate = 60;
+
 const featuredSlugs = [
   "it-software",
   "teaching-education",
@@ -19,9 +27,6 @@ const featuredSlugs = [
   "engineering",
   "government-public-sector",
 ];
-const featuredCategories = featuredSlugs
-  .map((slug) => categories.find((category) => category.slug === slug))
-  .filter((category) => category !== undefined);
 
 const careerResources = [
   {
@@ -39,10 +44,23 @@ const careerResources = [
 ];
 
 export default async function HomePage() {
-  const allJobs = await getJobs();
+  const [allJobs, allCompanies] = await Promise.all([
+    getJobs(),
+    getCompanies(),
+  ]);
   // Featured = approved jobs whose employer's effective plan is
   // Featured or Premium (Phase 7). Always labelled as sponsored.
   const featuredJobs = allJobs.filter((job) => job.featured).slice(0, 6);
+  // Categories shown as filter chips above the jobs: the six homepage
+  // categories, plus any category an approved job actually belongs to,
+  // so a live job's own category is always filterable.
+  const filterSlugs = [...featuredSlugs];
+  for (const slug of [...new Set(allJobs.map((job) => job.categorySlug))]) {
+    if (!filterSlugs.includes(slug)) filterSlugs.push(slug);
+  }
+  const filterCategories = filterSlugs
+    .map((slug) => categories.find((category) => category.slug === slug))
+    .filter((category) => category !== undefined);
   return (
     <main>
       {/* Hero + search — photo background with navy overlay (Idea B2) */}
@@ -103,40 +121,15 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Popular categories — photo cards, no vacancy counts until real data exists */}
-      <section className="mx-auto w-full max-w-6xl px-4 py-14">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <h2 className="section-title">Popular Categories</h2>
-            <p className="mt-1 text-base font-medium text-slate-600">
-              Explore roles across top industries
-            </p>
-          </div>
-          <Link
-            href="/categories"
-            className="shrink-0 text-sm font-semibold text-navy-700 hover:underline"
-          >
-            View all categories
-          </Link>
-        </div>
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
-          {featuredCategories.map((category) => (
-            <CategoryCard key={category.slug} category={category} />
-          ))}
-        </div>
-      </section>
-
-      {/* Latest jobs — honest empty state until verified employers post */}
+      {/* Latest jobs — approved jobs, newest first, with a category
+          filter; jobs sit directly under the hero. Honest empty state
+          until verified employers post. */}
       <section className="bg-white shadow-sm">
         <div className="mx-auto w-full max-w-6xl px-4 py-14">
-          <h2 className="section-title">Latest Jobs</h2>
-          <div className="empty-state mt-6">
-            <p className="font-medium text-slate-600">No jobs listed yet.</p>
-            <p className="mt-2 text-sm">
-              Jobs will appear here once verified employers start posting —
-              launch coming soon.
-            </p>
-          </div>
+          <HomeJobFilter
+            jobs={allJobs.map((job) => toJobCardData(job))}
+            categories={filterCategories}
+          />
         </div>
       </section>
 
@@ -165,16 +158,25 @@ export default async function HomePage() {
         )}
       </section>
 
-      {/* Top companies — empty state until employers are verified */}
+      {/* Top companies — verified employers only, same source as the
+          Companies directory; honest empty state until one is verified */}
       <section className="bg-white shadow-sm">
         <div className="mx-auto w-full max-w-6xl px-4 py-14">
           <h2 className="section-title">Top Companies</h2>
-          <div className="empty-state mt-6">
-            <p className="text-sm">
-              Company profiles will appear here once employers register and
-              their companies are verified.
-            </p>
-          </div>
+          {allCompanies.length === 0 ? (
+            <div className="empty-state mt-6">
+              <p className="text-sm">
+                Company profiles will appear here once employers register and
+                their companies are verified.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {allCompanies.slice(0, 6).map((company) => (
+                <CompanyCard key={company.slug} company={company} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
