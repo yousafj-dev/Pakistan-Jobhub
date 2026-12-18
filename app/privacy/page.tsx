@@ -118,8 +118,15 @@ export default function PrivacyPage() {
       <Section title="5. Cookies">
         <p>
           We use essential cookies to keep you signed in and to remember basic
-          preferences. We do not use cookies to build advertising profiles. If
-          analytics are added later, this policy will be updated first.
+          preferences. We also use Google AdSense to show advertisements on
+          this site. Google and its partners use cookies, including the
+          DoubleClick cookie, to serve ads based on your visits to this site
+          and other sites on the internet. You can opt out of personalised
+          advertising by visiting Google Ads Settings
+          (https://www.google.com/settings/ads), and you can control or
+          delete cookies in your browser settings. We do not sell your
+          personal information, and your CV and profile are never used for
+          advertising.
         </p>
       </Section>
 
