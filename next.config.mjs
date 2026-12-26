@@ -18,6 +18,22 @@ const nextConfig = {
             value: "camera=(), microphone=(), geolocation=()",
           },
           { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          // #18 Force HTTPS: browser ko hamesha HTTPS par rakho.
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains",
+          },
+        ],
+      },
+      {
+        // #1 Browser caching: build files ka naam har deploy par badal
+        // jata hai, is liye browser inhein lambi muddat cache kar sakta hai.
+        source: "/_next/static/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
         ],
       },
     ];

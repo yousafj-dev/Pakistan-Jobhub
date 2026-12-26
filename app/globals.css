@@ -240,3 +240,30 @@
 .dark .ring-rose-200 {
   --tw-ring-color: #334155;
 }
+
+/* Production-ready list (26 Dec 2026): #6 button feedback,
+   #9 keyboard focus, #10 reduced motion. */
+.btn-primary:active,
+.btn-accent:active,
+button:active {
+  transform: scale(0.98);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
